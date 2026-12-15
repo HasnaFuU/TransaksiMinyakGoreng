@@ -1,0 +1,225 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Harga - Putu Mahmud</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 25px;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #263238;
+        }
+
+        .container {
+            max-width: 1450px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
+        }
+
+        h1 { margin: 0; font-size: 25px; }
+
+        .subtitle {
+            color: #718096;
+            font-size: 14px;
+            margin-top: 7px;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,.05);
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 10px 15px;
+            border: 0;
+            border-radius: 6px;
+            background: #2457a7;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .btn-secondary { background: #64748b; }
+
+        .table-wrapper { overflow-x: auto; }
+
+        table {
+            width: 100%;
+            min-width: 1200px;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th, td {
+            padding: 12px 10px;
+            text-align: center;
+            border-bottom: 1px solid #e8edf3;
+            white-space: nowrap;
+        }
+
+        th {
+            background: #edf2f8;
+            color: #334155;
+        }
+
+        tr:hover td { background: #f8fafc; }
+
+        .active {
+            color: #15803d;
+            font-weight: bold;
+        }
+
+        .inactive {
+            color: #64748b;
+        }
+
+        .edit {
+            color: #2457a7;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .empty {
+            padding: 30px;
+            color: #718096;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            background: #e8f5e9;
+            color: #166534;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <div class="header">
+        <div>
+            <h1>MASTER HARGA</h1>
+            <div class="subtitle">
+                Pengelolaan harga pokok rata-rata dan harga jual barang
+            </div>
+        </div>
+
+        <a href="{{ url_for('beranda') }}" class="btn btn-secondary">
+            Kembali ke Dashboard
+        </a>
+    </div>
+
+    <div class="card">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="message {{ 'error' if category == 'error' else '' }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <div class="actions">
+            <a href="{{ url_for('form_master_harga') }}" class="btn">
+                + Tambah Master Harga
+            </a>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Kode Barang</th>
+                        <th>Merek</th>
+                        <th>Pembuat</th>
+                        <th>Ukuran</th>
+                        <th>Qty/Box</th>
+                        <th>Satuan</th>
+                        <th>Tanggal Berlaku</th>
+                        <th>Status</th>
+                        <th>Harga AVG</th>
+                        <th>Harga Jual</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for row in data %}
+                    <tr>
+                        <td>{{ row.kodeBarang }}</td>
+                        <td>{{ row.merek or '-' }}</td>
+                        <td>{{ row.pembuat or '-' }}</td>
+                        <td>{{ row.ukuran or '-' }}</td>
+                        <td>{{ row.qtyPerBox or '-' }}</td>
+                        <td>{{ row.satuan or '-' }}</td>
+
+                        <td>
+                            {{ row.TanggalBerlaku.strftime('%d-%m-%Y') if row.TanggalBerlaku else '-' }}
+                        </td>
+
+                        <td class="{{ 'active' if row.Status == 'Active' else 'inactive' }}">
+                            {{ row.Status or '-' }}
+                        </td>
+
+                        <td>
+                            Rp {{ "{:,.0f}".format(row.HargaAVG|float) }}
+                        </td>
+
+                        <td>
+                            Rp {{ "{:,.0f}".format(row.HargaJual|float) }}
+                        </td>
+
+                        <td>
+                            <a class="edit"
+                               href="{{ url_for('form_master_harga', kode=row.kodeBarang) }}">
+                                Ubah
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="12" class="empty">
+                            Belum ada data barang.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+</body>
+</html>

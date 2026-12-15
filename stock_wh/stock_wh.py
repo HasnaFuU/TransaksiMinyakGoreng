@@ -1,21 +1,20 @@
+
 import os
 import sys
 from contextlib import closing
 from datetime import datetime
 
-from psycopg2 import errors, sql
+from psycopg2 import errors
 
 
 def _daftarkan_folder_proyek():
-    """Cari folder induk yang berisi folder "config", lalu daftarkan ke Python
-    supaya "from config.database import ..." bisa ditemukan, di folder mana
-    pun file ini diletakkan."""
     folder = os.path.dirname(os.path.abspath(__file__))
     while True:
         if os.path.isdir(os.path.join(folder, "config")):
             if folder not in sys.path:
                 sys.path.insert(0, folder)
             return
+
         induk = os.path.dirname(folder)
         if induk == folder:
             return
@@ -24,159 +23,249 @@ def _daftarkan_folder_proyek():
 
 _daftarkan_folder_proyek()
 
-from config.database import get_connection  # noqa: E402
-from config.aktivitas import catat          # noqa: E402
-
-
-# Urutan kolom di tabel stock_wh
-KOLOM = [
-    "kodeBarang",
-    "Tanggal",
-    "stockSebelum",
-    "stockPembelian",
-    "stockPenjualan",
-    "stockAkhir",
-]
-
-# Kolom yang ditampilkan di layar (Tanggal hanya ada di database)
-KOLOM_TAMPIL = [k for k in KOLOM if k != "Tanggal"]
-
-_cache_kolom = {}
+from config.database import get_connection
+from config.aktivitas import catat
 
 
 class KodeBarangTidakAda(Exception):
-    """Kode barang belum ada di master_barang (melanggar foreign key)."""
+    pass
 
 
-def _nama_kolom_asli(conn, tabel, daftar):
-    """Nama kolom sebenarnya di tabel (huruf besar-kecil persis database),
-    sesuai urutan `daftar`."""
-    if tabel in _cache_kolom:
-        return _cache_kolom[tabel]
+class StokTidakCukup(Exception):
+    pass
 
-    with conn.cursor() as cur:
-        cur.execute(
-            """
-            SELECT column_name
-            FROM information_schema.columns
-            WHERE table_name = %s
-              AND table_schema = ANY (current_schemas(false))
-            """,
-            (tabel,),
+
+def konversi_input(teks, qty_per_box):
+    """
+    Format input: pcs/dus.
+    Contoh:
+        4/20 = 4 pcs + 20 dus
+        0/5  = 0 pcs + 5 dus
+        3/0  = 3 pcs + 0 dus
+
+    Hasil disimpan sebagai total pcs.
+    """
+    teks = str(teks).strip().replace(" ", "")
+
+    if not teks:
+        return 0
+
+    if qty_per_box is None or int(qty_per_box) <= 0:
+        raise ValueError("Qty per dus pada Master Barang harus lebih dari 0.")
+
+    try:
+        if "/" in teks:
+            bagian = teks.split("/")
+
+            if len(bagian) != 2:
+                raise ValueError
+
+            pcs = int(bagian[0])
+            dus = int(bagian[1])
+        else:
+            # Jika hanya angka, dianggap pcs.
+            pcs = int(teks)
+            dus = 0
+
+        if pcs < 0 or dus < 0:
+            raise ValueError
+
+        # Normalisasi: pcs tidak boleh melebihi kapasitas satu dus.
+        total_pcs = (dus * int(qty_per_box)) + pcs
+
+        return total_pcs
+
+    except ValueError:
+        raise ValueError(
+            "Format stok harus berupa angka pcs/dus. Contoh: 4/20."
         )
-        ada = {nama.lower(): nama for (nama,) in cur.fetchall()}
-
-    if not ada:
-        raise RuntimeError(
-            f"Tabel {tabel} tidak ditemukan di database. "
-            f"Jalankan db/{tabel}.sql dulu."
-        )
-
-    hilang = [k for k in daftar if k.lower() not in ada]
-    if hilang:
-        raise RuntimeError(
-            f"Kolom berikut tidak ada di tabel {tabel}: "
-            + ", ".join(hilang)
-            + ". Kolom yang ada: "
-            + ", ".join(sorted(ada.values()))
-        )
-
-    hasil = [ada[k.lower()] for k in daftar]
-    _cache_kolom[tabel] = hasil
-    return hasil
 
 
-def _ids(nama_nama):
-    return sql.SQL(", ").join(sql.Identifier(n) for n in nama_nama)
+def format_stok(total_pcs, qty_per_box):
+    """Ubah total pcs menjadi tampilan sisa pcs/jumlah dus."""
+    total_pcs = int(total_pcs or 0)
+    qty_per_box = int(qty_per_box or 0)
+
+    if qty_per_box <= 0:
+        return "0/0"
+
+    dus = total_pcs // qty_per_box
+    pcs = total_pcs % qty_per_box
+
+    return f"{pcs}/{dus}"
 
 
-def _kolom_stock(conn):
-    return _nama_kolom_asli(conn, "stock_wh", KOLOM)
+def ambil_master():
+    """Mengambil barang dan kapasitas pcs per dus dari Master Barang."""
+    with closing(get_connection()) as conn:
+        with conn.cursor() as cur:
+            cur.execute("""
+                SELECT
+                    "kodeBarang",
+                    "merekBarang",
+                    "pembuat",
+                    "ukuran",
+                    "qtyPerBox"
+                FROM master_barang
+                ORDER BY "merekBarang"
+            """)
+
+            rows = cur.fetchall()
+
+    return [
+        {
+            "kodeBarang": r[0],
+            "merekBarang": r[1],
+            "pembuat": r[2],
+            "ukuran": r[3],
+            "qtyPerBox": int(r[4] or 0),
+        }
+        for r in rows
+    ]
 
 
 def ambil_stok_terkini():
-    """Stok terkini tiap barang (baris dengan Tanggal paling baru),
-    diurutkan menurut kode barang.
-
-    Mengembalikan list of tuple sesuai KOLOM_TAMPIL:
-    kodeBarang, stockSebelum, stockPembelian, stockPenjualan, stockAkhir
+    """
+    Mengambil catatan stok terbaru untuk setiap kode barang.
+    Nilai stok di database adalah total pcs.
     """
     with closing(get_connection()) as conn:
-        kol = _kolom_stock(conn)
-        kode = sql.Identifier(kol[KOLOM.index("kodeBarang")])
-        tgl = sql.Identifier(kol[KOLOM.index("Tanggal")])
-        tampil = [kol[KOLOM.index(k)] for k in KOLOM_TAMPIL]
-
-        query = sql.SQL(
-            "SELECT DISTINCT ON ({kode}) {kolom} FROM stock_wh "
-            "ORDER BY {kode}, {tgl} DESC"
-        ).format(kode=kode, kolom=_ids(tampil), tgl=tgl)
-
         with conn.cursor() as cur:
-            cur.execute(query)
+            cur.execute("""
+                SELECT DISTINCT ON (s."kodeBarang")
+                    s."kodeBarang",
+                    m."merekBarang",
+                    m."pembuat",
+                    m."ukuran",
+                    m."qtyPerBox",
+                    s."Tanggal",
+                    s."stockSebelum",
+                    s."stockPembelian",
+                    s."stockPenjualan",
+                    s."stockAkhir"
+                FROM stock_wh s
+                JOIN master_barang m
+                    ON m."kodeBarang" = s."kodeBarang"
+                ORDER BY
+                    s."kodeBarang",
+                    s."Tanggal" DESC
+            """)
+
             rows = cur.fetchall()
 
-    return [tuple("" if v is None else v for v in r) for r in rows]
+    hasil = []
+
+    for r in rows:
+        qty_per_box = int(r[4] or 0)
+
+        hasil.append({
+            "kodeBarang": r[0],
+            "merekBarang": r[1],
+            "pembuat": r[2],
+            "ukuran": r[3],
+            "qtyPerBox": qty_per_box,
+            "Tanggal": r[5],
+            "stockSebelum": format_stok(r[6], qty_per_box),
+            "stockPembelian": format_stok(r[7], qty_per_box),
+            "stockPenjualan": format_stok(r[8], qty_per_box),
+            "stockAkhir": format_stok(r[9], qty_per_box),
+        })
+
+    return hasil
 
 
 def stok_akhir_terakhir(kode_barang):
-    """stockAkhir terbaru untuk satu barang; 0 kalau belum pernah dicatat."""
+    """Mengambil total pcs stok terakhir suatu barang."""
     with closing(get_connection()) as conn:
-        kol = _kolom_stock(conn)
-        kode = sql.Identifier(kol[KOLOM.index("kodeBarang")])
-        tgl = sql.Identifier(kol[KOLOM.index("Tanggal")])
-        akhir = sql.Identifier(kol[KOLOM.index("stockAkhir")])
-
-        query = sql.SQL(
-            "SELECT {akhir} FROM stock_wh WHERE {kode} = %s "
-            "ORDER BY {tgl} DESC LIMIT 1"
-        ).format(akhir=akhir, kode=kode, tgl=tgl)
-
         with conn.cursor() as cur:
-            cur.execute(query, (kode_barang,))
+            cur.execute("""
+                SELECT "stockAkhir"
+                FROM stock_wh
+                WHERE "kodeBarang" = %s
+                ORDER BY "Tanggal" DESC
+                LIMIT 1
+            """, (kode_barang,))
+
             row = cur.fetchone()
 
-    return row[0] if row and row[0] is not None else 0
-
-
-def ambil_kode_master():
-    """Daftar kode barang dari master_barang (untuk pilihan di form)."""
-    with closing(get_connection()) as conn:
-        kol = _nama_kolom_asli(conn, "master_barang", ["kodeBarang"])
-        query = sql.SQL("SELECT {k} FROM master_barang ORDER BY {k}").format(
-            k=sql.Identifier(kol[0])
-        )
-        with conn.cursor() as cur:
-            cur.execute(query)
-            return [r[0] for r in cur.fetchall()]
+    return int(row[0]) if row else 0
 
 
 def tambah(data):
-    """Simpan 1 catatan stok. `data` = dict dengan kunci kodeBarang,
-    stockSebelum, stockPembelian, stockPenjualan, stockAkhir (angka int).
-    Tanggal diisi otomatis dengan waktu sekarang."""
-    data = dict(data)
-    data["Tanggal"] = datetime.now()
-    nilai = [data[k] for k in KOLOM]
+    """
+    Menambahkan catatan stok baru.
+
+    Semua nilai stockSebelum, stockPembelian,
+    stockPenjualan, dan stockAkhir disimpan dalam total pcs.
+    """
+    kode = data["kodeBarang"]
 
     try:
         with closing(get_connection()) as conn:
-            kol = _kolom_stock(conn)
-            query = sql.SQL(
-                "INSERT INTO stock_wh ({kolom}) VALUES ({isi})"
-            ).format(
-                kolom=_ids(kol),
-                isi=sql.SQL(", ").join(sql.Placeholder() * len(kol)),
-            )
-            with conn:   # commit otomatis kalau tidak ada error
+            with conn:
                 with conn.cursor() as cur:
-                    cur.execute(query, nilai)
+
+                    # Ambil stok terakhir dan kunci data barang
+                    cur.execute("""
+                        SELECT "stockAkhir"
+                        FROM stock_wh
+                        WHERE "kodeBarang" = %s
+                        ORDER BY "Tanggal" DESC
+                        LIMIT 1
+                        FOR UPDATE
+                    """, (kode,))
+
+                    row = cur.fetchone()
+                    sebelum = int(row[0]) if row else 0
+
+                    pembelian = int(data["stockPembelian"])
+                    penjualan = int(data["stockPenjualan"])
+
+                    akhir = sebelum + pembelian - penjualan
+
+                    if akhir < 0:
+                        raise StokTidakCukup(
+                            "Stok tidak mencukupi untuk jumlah penjualan tersebut."
+                        )
+
+                    sekarang = datetime.now()
+
+                    cur.execute("""
+                        INSERT INTO stock_wh (
+                            "kodeBarang",
+                            "Tanggal",
+                            "stockSebelum",
+                            "stockPembelian",
+                            "stockPenjualan",
+                            "stockAkhir"
+                        )
+                        VALUES (%s, %s, %s, %s, %s, %s)
+                    """, (
+                        kode,
+                        sekarang,
+                        sebelum,
+                        pembelian,
+                        penjualan,
+                        akhir
+                    ))
+
                     catat(
-                        cur, "stock_wh", "tambah", data["kodeBarang"], "valid",
-                        f"Stok {data['kodeBarang']}: "
-                        f"{data['stockSebelum']} + {data['stockPembelian']} "
-                        f"- {data['stockPenjualan']} = {data['stockAkhir']}",
-                        sesudah=data,
+                        cur,
+                        "stock_wh",
+                        "tambah",
+                        kode,
+                        "valid",
+                        f"Perubahan stok barang {kode}",
+                        sesudah={
+                            "kodeBarang": kode,
+                            "stockSebelum": sebelum,
+                            "stockPembelian": pembelian,
+                            "stockPenjualan": penjualan,
+                            "stockAkhir": akhir,
+                        },
                     )
+
     except errors.ForeignKeyViolation:
-        raise KodeBarangTidakAda(data["kodeBarang"])
+        raise KodeBarangTidakAda(kode)
+
+    return True

@@ -1,320 +1,503 @@
-import os
-import sys
-from contextlib import closing
+
+import traceback
 from datetime import datetime
 
 from psycopg2 import sql
 
-
-def _daftarkan_folder_proyek():
-    """Cari folder induk yang berisi folder "config", lalu daftarkan ke Python
-    supaya "from config.database import ..." bisa ditemukan, di folder mana
-    pun file ini diletakkan."""
-    folder = os.path.dirname(os.path.abspath(__file__))
-    while True:
-        if os.path.isdir(os.path.join(folder, "config")):
-            if folder not in sys.path:
-                sys.path.insert(0, folder)
-            return
-        induk = os.path.dirname(folder)
-        if induk == folder:
-            return
-        folder = induk
+from config.database import get_connection
+from config.aktivitas import catat, catat_mandiri
 
 
-_daftarkan_folder_proyek()
+STATUS_BELUM = "0"
+STATUS_SUDAH = "1"
+STATUS_IGNORE = "2"
 
-from config.database import get_connection              # noqa: E402
-from config.aktivitas import catat, catat_mandiri       # noqa: E402
+STATUS_VALID = "1"
+STATUS_CHANGED = "2"
+STATUS_DELETED = "3"
 
-
-# ------------------------------------------------------------------
-# Kode status (harus sama dengan transaksi_pembelian.py)
-# ------------------------------------------------------------------
-STATUS_BELUM = "0"       # stUpdStk: belum direkonsiliasi
-STATUS_SUDAH = "1"       # stUpdStk: sudah direkonsiliasi
-STATUS_DELETED = "3"     # stTransaksi: dihapus, diabaikan
-
-# Kunci untuk mencegah dua rekonsiliasi berjalan bersamaan
-# (misalnya tombol manual ditekan saat jadwal jam 04:00 sedang berjalan)
 _ID_KUNCI = 40404
 
-KOL_PEMBELIAN = ["kodeBarang", "Tanggal", "Qty", "stUpdStk", "stTransaksi"]
-KOL_STOCK = ["kodeBarang", "Tanggal", "stockSebelum", "stockPembelian",
-             "stockPenjualan", "stockAkhir"]
-KOL_LOG = ["Waktu", "BatasWaktu", "Pemicu", "JumlahTransaksi",
-           "JumlahBarang", "Status", "Keterangan"]
+# Satuan yang menunjukkan barang biasa.
+# Barang-barang ini dibeli dalam DUS dan dikonversi ke PCS.
+SATUAN_BARANG = {
+    "PCS",
+    "DUS",
+    "BOX",
+    "KRAT",
+    "KARTON",
+    "KARUNG",
+}
 
-_cache_kolom = {}
+
+class RekonsiliasiError(Exception):
+    pass
 
 
-def _nama_kolom_asli(conn, tabel, daftar):
-    """Nama kolom sebenarnya di tabel (huruf besar-kecil persis database),
-    sesuai urutan `daftar`."""
-    kunci = (tabel, tuple(daftar))
-    if kunci in _cache_kolom:
-        return _cache_kolom[kunci]
+def _konversi_qty(qty, qty_per_box, satuan):
+    """
+    Barang biasa:
+        Qty pembelian dalam DUS dikonversi ke PCS.
 
-    with conn.cursor() as cur:
-        cur.execute(
-            """
-            SELECT column_name
-            FROM information_schema.columns
-            WHERE table_name = %s
-              AND table_schema = ANY (current_schemas(false))
-            """,
-            (tabel,),
-        )
-        ada = {nama.lower(): nama for (nama,) in cur.fetchall()}
+    Gas:
+        Qty tetap mengikuti satuan Master Barang,
+        misalnya TABUNG.
+    """
+    qty = int(qty or 0)
+    satuan = str(satuan or "").strip().upper()
 
-    if not ada:
-        raise RuntimeError(
-            f"Tabel {tabel} tidak ditemukan di database. "
-            f"Jalankan db/{tabel}.sql (atau db/rekonsiliasi.sql) dulu."
-        )
+    if satuan not in SATUAN_BARANG:
+        return qty
 
-    hilang = [k for k in daftar if k.lower() not in ada]
-    if hilang:
-        raise RuntimeError(
-            f"Kolom berikut tidak ada di tabel {tabel}: "
-            + ", ".join(hilang)
-            + ". Kolom yang ada: "
-            + ", ".join(sorted(ada.values()))
+    kapasitas = int(qty_per_box or 0)
+
+    if kapasitas <= 0:
+        raise RekonsiliasiError(
+            "Qty per box tidak valid untuk barang dengan satuan "
+            f"{satuan or 'PCS'}."
         )
 
-    hasil = [ada[k.lower()] for k in daftar]
-    _cache_kolom[kunci] = hasil
-    return hasil
+    return qty * kapasitas
 
 
-def _ids(nama_nama):
-    return sql.SQL(", ").join(sql.Identifier(n) for n in nama_nama)
-
-
-def _kolom_pembelian(conn):
-    kol = _nama_kolom_asli(conn, "transaksi_pembelian", KOL_PEMBELIAN)
-    return dict(zip(KOL_PEMBELIAN, kol))
-
-
-def _syarat_menunggu(k):
-    """Syarat SQL transaksi yang menunggu rekonsiliasi: stUpdStk 0, bukan
-    Deleted, tanggal sudah lewat."""
-    return sql.SQL(
-        "{st} = %s AND COALESCE({trx}, '1') <> %s AND {tgl} <= %s"
-    ).format(
-        st=sql.Identifier(k["stUpdStk"]),
-        trx=sql.Identifier(k["stTransaksi"]),
-        tgl=sql.Identifier(k["Tanggal"]),
+def _ambil_master(cur, kode):
+    cur.execute(
+        """
+        SELECT "qtyPerBox", "Satuan"
+        FROM master_barang
+        WHERE "kodeBarang" = %s
+        """,
+        (kode,)
     )
+
+    hasil = cur.fetchone()
+
+    if not hasil:
+        raise RekonsiliasiError(
+            f"Barang dengan kode {kode} tidak ditemukan di Master Barang."
+        )
+
+    return hasil[0], hasil[1]
+
+
+def _syarat_menunggu():
+    return """
+        "stUpdStk" = '0'
+        AND COALESCE("stTransaksi", '1') <> '3'
+        AND "Tanggal" <= %s
+    """
+
+
+def _ambil_transaksi_menunggu(cur, batas):
+    cur.execute(
+        f"""
+        SELECT
+            p."kodeBarang",
+            p."Qty",
+            m."qtyPerBox",
+            m."Satuan"
+        FROM transaksi_pembelian p
+        JOIN master_barang m
+            ON m."kodeBarang" = p."kodeBarang"
+        WHERE
+            p."stUpdStk" = '0'
+            AND COALESCE(p."stTransaksi", '1') <> '3'
+            AND p."Tanggal" <= %s
+        ORDER BY p."Tanggal", p."kodeBarang"
+        """,
+        (batas,)
+    )
+
+    return cur.fetchall()
 
 
 def _agregasi(rows):
-    """rows: (kodeBarang, Qty) -> ({kode: [jumlah, totalQty]}, jumlah transaksi)"""
-    rincian = {}
-    transaksi = 0
-    for kode, qty in rows:
-        item = rincian.setdefault(kode, [0, 0])
-        item[0] += 1
-        item[1] += qty or 0
-        transaksi += 1
-    return rincian, transaksi
-
-
-# ------------------------------------------------------------------
-# Pratinjau
-# ------------------------------------------------------------------
-def pratinjau(batas=None):
-    """Apa yang AKAN diproses (tanpa mengubah apa pun).
-
-    Mengembalikan dict:
-      rincian   : list of (kodeBarang, jumlahTransaksi, totalQty), urut kode
-      transaksi : jumlah transaksi yang akan diproses
     """
-    batas = batas or datetime.now()
+    Mengelompokkan transaksi berdasarkan kode barang.
 
-    with closing(get_connection()) as conn:
-        k = _kolom_pembelian(conn)
-        query = sql.SQL(
-            "SELECT {kode}, {qty} FROM transaksi_pembelian WHERE {w}"
-        ).format(
-            kode=sql.Identifier(k["kodeBarang"]),
-            qty=sql.Identifier(k["Qty"]),
-            w=_syarat_menunggu(k),
-        )
-        with conn.cursor() as cur:
-            cur.execute(query, (STATUS_BELUM, STATUS_DELETED, batas))
-            rows = cur.fetchall()
+    Format rows:
+    (kodeBarang, Qty, qtyPerBox, Satuan)
 
-    rincian, transaksi = _agregasi(rows)
-    return {
-        "rincian": [(kode, j, q) for kode, (j, q) in sorted(rincian.items())],
-        "transaksi": transaksi,
+    Hasil:
+    {
+        kodeBarang: {
+            "jumlah_transaksi": int,
+            "jumlah": int,
+            "satuan": str
+        }
     }
-
-
-# ------------------------------------------------------------------
-# Proses
-# ------------------------------------------------------------------
-def jalankan(pemicu="manual"):
-    """Jalankan rekonsiliasi.
-
-    pemicu: 'manual' (tombol di halaman) atau 'jadwal' (Task Scheduler).
-
-    Mengembalikan dict:
-      transaksi : jumlah transaksi yang ditambahkan ke stok
-      barang    : jumlah barang yang stoknya berubah
-      rincian   : list of (kodeBarang, stockSebelum, stockPembelian, stockAkhir)
-    Kalau gagal, semua perubahan dibatalkan dan error dilempar ulang.
     """
-    batas = datetime.now()
+    hasil = {}
+
+    for kode, qty, qty_per_box, satuan in rows:
+        jumlah = _konversi_qty(
+            qty,
+            qty_per_box,
+            satuan
+        )
+
+        if kode not in hasil:
+            hasil[kode] = {
+                "jumlah_transaksi": 0,
+                "jumlah": 0,
+                "satuan": satuan or "PCS"
+            }
+
+        hasil[kode]["jumlah_transaksi"] += 1
+        hasil[kode]["jumlah"] += jumlah
+
+    return hasil
+
+
+def pratinjau(batas=None):
+    """
+    Menampilkan transaksi yang menunggu rekonsiliasi.
+
+    Jumlah barang biasa ditampilkan dalam PCS.
+    Jumlah gas ditampilkan sesuai satuan Master Barang.
+    """
+    if batas is None:
+        batas = datetime.now()
+
+    conn = get_connection()
 
     try:
-        with closing(get_connection()) as conn:
-            with conn:   # satu transaksi: commit kalau sukses, rollback kalau error
-                with conn.cursor() as cur:
-                    # Hanya satu rekonsiliasi pada satu waktu
-                    cur.execute("SELECT pg_advisory_xact_lock(%s)", (_ID_KUNCI,))
+        with conn.cursor() as cur:
+            rows = _ambil_transaksi_menunggu(cur, batas)
+            agregat = _agregasi(rows)
 
-                    # 1) tandai transaksi stUpdStk 0 -> 1 sekaligus ambil datanya
-                    k = _kolom_pembelian(conn)
-                    update = sql.SQL(
-                        "UPDATE transaksi_pembelian SET {st} = %s "
-                        "WHERE {w} RETURNING {kode}, {qty}"
-                    ).format(
-                        st=sql.Identifier(k["stUpdStk"]),
-                        w=_syarat_menunggu(k),
-                        kode=sql.Identifier(k["kodeBarang"]),
-                        qty=sql.Identifier(k["Qty"]),
-                    )
-                    cur.execute(
-                        update,
-                        (STATUS_SUDAH, STATUS_BELUM, STATUS_DELETED, batas),
-                    )
-                    rows = cur.fetchall()
+            rincian = []
 
-                    agregat, transaksi = _agregasi(rows)
+            for kode, data in sorted(agregat.items()):
+                rincian.append((
+                    kode,
+                    data["jumlah_transaksi"],
+                    data["jumlah"],
+                    data["satuan"]
+                ))
 
-                    # 2) tambah catatan stok baru per barang
-                    rincian = []
-                    kol_stock = _nama_kolom_asli(conn, "stock_wh", KOL_STOCK)
-                    s = dict(zip(KOL_STOCK, kol_stock))
+            return {
+                "batas": batas,
+                "transaksi": len(rows),
+                "barang": len(agregat),
+                "rincian": rincian
+            }
 
-                    q_terakhir = sql.SQL(
-                        "SELECT {akhir} FROM stock_wh WHERE {kode} = %s "
-                        "ORDER BY {tgl} DESC LIMIT 1"
-                    ).format(
-                        akhir=sql.Identifier(s["stockAkhir"]),
-                        kode=sql.Identifier(s["kodeBarang"]),
-                        tgl=sql.Identifier(s["Tanggal"]),
-                    )
-                    q_insert = sql.SQL(
-                        "INSERT INTO stock_wh ({kolom}) VALUES ({isi})"
-                    ).format(
-                        kolom=_ids(kol_stock),
-                        isi=sql.SQL(", ").join(sql.Placeholder() * len(kol_stock)),
-                    )
-
-                    for kode, (_jumlah, total_qty) in sorted(agregat.items()):
-                        cur.execute(q_terakhir, (kode,))
-                        baris = cur.fetchone()
-                        sebelum = baris[0] if baris and baris[0] is not None else 0
-                        akhir = sebelum + total_qty - 0   # penjualan belum ada
-
-                        nilai = {
-                            "kodeBarang": kode,
-                            "Tanggal": datetime.now(),
-                            "stockSebelum": sebelum,
-                            "stockPembelian": total_qty,
-                            "stockPenjualan": 0,
-                            "stockAkhir": akhir,
-                        }
-                        cur.execute(q_insert, [nilai[c] for c in KOL_STOCK])
-                        rincian.append((kode, sebelum, total_qty, akhir))
-
-                    # 3) catat prosesnya (ikut dalam transaksi yang sama)
-                    _catat_log(conn, cur, batas, pemicu, transaksi,
-                               len(rincian), "OK", "")
-                    catat(
-                        cur, "rekonsiliasi", "proses",
-                        batas.strftime("%Y-%m-%d %H:%M"), "ok",
-                        f"{transaksi} transaksi, {len(rincian)} barang ({pemicu})",
-                        sesudah={
-                            "pemicu": pemicu,
-                            "transaksi": transaksi,
-                            "rincian": [
-                                {"kodeBarang": kd, "stockSebelum": sb,
-                                 "stockPembelian": pb, "stockAkhir": ak}
-                                for kd, sb, pb, ak in rincian
-                            ],
-                        },
-                    )
-
-    except Exception as e:
-        _catat_gagal(pemicu, batas, str(e))
-        raise
-
-    return {
-        "transaksi": transaksi,
-        "barang": len(rincian),
-        "rincian": rincian,
-    }
+    finally:
+        conn.close()
 
 
-def _catat_log(conn, cur, batas, pemicu, jumlah_transaksi, jumlah_barang,
-               status, ket):
-    kol = _nama_kolom_asli(conn, "rekonsiliasi_log", KOL_LOG)
-    query = sql.SQL("INSERT INTO rekonsiliasi_log ({kolom}) VALUES ({isi})").format(
-        kolom=_ids(kol),
-        isi=sql.SQL(", ").join(sql.Placeholder() * len(kol)),
-    )
+def _catat_log(
+    cur,
+    batas,
+    pemicu,
+    jumlah_transaksi,
+    jumlah_barang,
+    status,
+    keterangan
+):
     cur.execute(
-        query,
-        [datetime.now(), batas, pemicu, jumlah_transaksi, jumlah_barang,
-         status, (ket or "")[:250]],
+        """
+        INSERT INTO rekonsiliasi_log (
+            "Waktu",
+            "BatasWaktu",
+            "Pemicu",
+            "JumlahTransaksi",
+            "JumlahBarang",
+            "Status",
+            "Keterangan"
+        )
+        VALUES (NOW(), %s, %s, %s, %s, %s, %s)
+        """,
+        (
+            batas,
+            pemicu,
+            jumlah_transaksi,
+            jumlah_barang,
+            status,
+            str(keterangan or "")[:250]
+        )
     )
 
 
 def _catat_gagal(pemicu, batas, pesan):
-    """Catat kegagalan (terpisah dari transaksi yang dibatalkan).
-    Kalau ini pun gagal (misalnya database mati), diabaikan."""
+    """
+    Pencatatan kegagalan dilakukan pada koneksi terpisah
+    karena transaksi utama sudah di-rollback.
+    """
     try:
-        with closing(get_connection()) as conn:
-            with conn:
-                with conn.cursor() as cur:
-                    _catat_log(conn, cur, batas, pemicu, 0, 0, "GAGAL", pesan)
+        conn = get_connection()
+
+        try:
+            with conn.cursor() as cur:
+                _catat_log(
+                    cur,
+                    batas,
+                    pemicu,
+                    0,
+                    0,
+                    "Gagal",
+                    str(pesan)[:250]
+                )
+
+            conn.commit()
+
+        except Exception:
+            conn.rollback()
+            raise
+
+        finally:
+            conn.close()
+
     except Exception:
         pass
 
-    catat_mandiri(
-        "rekonsiliasi", "gagal", batas.strftime("%Y-%m-%d %H:%M"), "gagal",
-        pesan[:250], sesudah={"pemicu": pemicu},
-    )
-
-
-# Riwayat
-def riwayat(batas_baris=20):
-    """Riwayat proses terbaru: list of
-    (waktu 'YYYY-MM-DD HH:MM', pemicu, jumlahTransaksi, jumlahBarang, status, keterangan)"""
-    with closing(get_connection()) as conn:
-        kol = _nama_kolom_asli(conn, "rekonsiliasi_log", KOL_LOG)
-        k = dict(zip(KOL_LOG, kol))
-        query = sql.SQL(
-            "SELECT {waktu}, {pemicu}, {jt}, {jb}, {status}, {ket} "
-            "FROM rekonsiliasi_log ORDER BY {waktu} DESC LIMIT %s"
-        ).format(
-            waktu=sql.Identifier(k["Waktu"]),
-            pemicu=sql.Identifier(k["Pemicu"]),
-            jt=sql.Identifier(k["JumlahTransaksi"]),
-            jb=sql.Identifier(k["JumlahBarang"]),
-            status=sql.Identifier(k["Status"]),
-            ket=sql.Identifier(k["Keterangan"]),
+    try:
+        catat_mandiri(
+            "rekonsiliasi",
+            "gagal",
+            batas.strftime("%Y-%m-%d %H:%M"),
+            "gagal",
+            str(pesan)[:250],
+            sesudah={"pemicu": pemicu}
         )
+    except Exception:
+        pass
+
+
+def jalankan(pemicu="manual"):
+    """
+    Memproses seluruh pembelian yang:
+    - Belum diperbarui ke Stock WH.
+    - Tidak berstatus Deleted.
+    - Tanggal transaksi tidak melewati batas rekonsiliasi.
+
+    Seluruh perubahan dilakukan dalam satu transaksi database.
+    """
+    batas = datetime.now()
+    conn = get_connection()
+
+    try:
         with conn.cursor() as cur:
-            cur.execute(query, (batas_baris,))
+
+            # Mencegah dua proses rekonsiliasi berjalan bersamaan.
+            cur.execute(
+                "SELECT pg_advisory_xact_lock(%s)",
+                (_ID_KUNCI,)
+            )
+
+            # Ambil transaksi yang memenuhi syarat.
+            rows = _ambil_transaksi_menunggu(cur, batas)
+
+            if not rows:
+                _catat_log(
+                    cur,
+                    batas,
+                    pemicu,
+                    0,
+                    0,
+                    "Berhasil",
+                    "Tidak ada transaksi yang menunggu rekonsiliasi."
+                )
+
+                catat(
+                    cur,
+                    "rekonsiliasi",
+                    "jalankan",
+                    batas.strftime("%Y-%m-%d %H:%M"),
+                    "berhasil",
+                    "Tidak ada transaksi yang menunggu rekonsiliasi.",
+                    sesudah={"pemicu": pemicu}
+                )
+
+                conn.commit()
+
+                return {
+                    "transaksi": 0,
+                    "barang": 0,
+                    "rincian": []
+                }
+
+            agregat = _agregasi(rows)
+
+            # Tandai transaksi yang diproses sebagai sudah update stok.
+            cur.execute(
+                f"""
+                UPDATE transaksi_pembelian
+                SET "stUpdStk" = '1'
+                WHERE {_syarat_menunggu()}
+                RETURNING "kodeBarang"
+                """,
+                (batas,)
+            )
+
+            transaksi_diperbarui = cur.fetchall()
+
+            if len(transaksi_diperbarui) != len(rows):
+                raise RekonsiliasiError(
+                    "Jumlah transaksi yang diperbarui tidak sesuai "
+                    "dengan jumlah transaksi yang dibaca."
+                )
+
+            rincian_hasil = []
+
+            for kode, data in sorted(agregat.items()):
+                pembelian = data["jumlah"]
+
+                # Ambil stok akhir terakhir barang tersebut.
+                cur.execute(
+                    """
+                    SELECT "stockAkhir"
+                    FROM stock_wh
+                    WHERE "kodeBarang" = %s
+                    ORDER BY "Tanggal" DESC
+                    LIMIT 1
+                    """,
+                    (kode,)
+                )
+
+                hasil_stok = cur.fetchone()
+
+                sebelum = (
+                    int(hasil_stok[0])
+                    if hasil_stok
+                    else 0
+                )
+
+                akhir = sebelum + pembelian
+
+                # Tambahkan catatan stok baru.
+                cur.execute(
+                    """
+                    INSERT INTO stock_wh (
+                        "kodeBarang",
+                        "Tanggal",
+                        "stockSebelum",
+                        "stockPembelian",
+                        "stockPenjualan",
+                        "stockAkhir"
+                    )
+                    VALUES (
+                        %s,
+                        NOW(),
+                        %s,
+                        %s,
+                        0,
+                        %s
+                    )
+                    """,
+                    (
+                        kode,
+                        sebelum,
+                        pembelian,
+                        akhir
+                    )
+                )
+
+                rincian_hasil.append((
+                    kode,
+                    sebelum,
+                    pembelian,
+                    akhir
+                ))
+
+            jumlah_transaksi = len(rows)
+            jumlah_barang = len(agregat)
+
+            keterangan = (
+                f"Rekonsiliasi berhasil: {jumlah_transaksi} transaksi "
+                f"dari {jumlah_barang} barang."
+            )
+
+            _catat_log(
+                cur,
+                batas,
+                pemicu,
+                jumlah_transaksi,
+                jumlah_barang,
+                "Berhasil",
+                keterangan
+            )
+
+            catat(
+                cur,
+                "rekonsiliasi",
+                "jalankan",
+                batas.strftime("%Y-%m-%d %H:%M"),
+                "berhasil",
+                keterangan,
+                sesudah={
+                    "pemicu": pemicu,
+                    "transaksi": jumlah_transaksi,
+                    "barang": jumlah_barang
+                }
+            )
+
+        conn.commit()
+
+        return {
+            "transaksi": jumlah_transaksi,
+            "barang": jumlah_barang,
+            "rincian": rincian_hasil
+        }
+
+    except Exception as e:
+        conn.rollback()
+
+        pesan = str(e)
+
+        _catat_gagal(
+            pemicu,
+            batas,
+            pesan
+        )
+
+        raise
+
+    finally:
+        conn.close()
+
+
+def riwayat(batas_baris=20):
+    """
+    Mengambil riwayat rekonsiliasi terbaru.
+    """
+    conn = get_connection()
+
+    try:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT
+                    "Waktu",
+                    "Pemicu",
+                    "JumlahTransaksi",
+                    "JumlahBarang",
+                    "Status",
+                    "Keterangan"
+                FROM rekonsiliasi_log
+                ORDER BY "Waktu" DESC
+                LIMIT %s
+                """,
+                (batas_baris,)
+            )
+
             rows = cur.fetchall()
 
-    hasil = []
-    for waktu, pemicu, jt, jb, status, ket in rows:
-        hasil.append((waktu.strftime("%Y-%m-%d %H:%M"), pemicu, jt, jb,
-                      status, ket or ""))
-    return hasil
+            hasil = []
+
+            for waktu, pemicu, transaksi, barang, status, keterangan in rows:
+                hasil.append((
+                    waktu.strftime("%d-%m-%Y %H:%M:%S")
+                    if waktu else "-",
+                    pemicu,
+                    transaksi,
+                    barang,
+                    status,
+                    keterangan or "-"
+                ))
+
+            return hasil
+
+    finally:
+        conn.close()

@@ -1,0 +1,215 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Form Master Harga - Putu Mahmud</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 25px;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #263238;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: auto;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,.05);
+        }
+
+        h1 { font-size: 23px; margin-top: 0; }
+
+        .field { margin-bottom: 17px; }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #d8dee8;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        input[readonly] {
+            background: #f1f5f9;
+            color: #64748b;
+        }
+
+        .hint {
+            font-size: 12px;
+            color: #718096;
+            margin-top: 5px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        button, .btn {
+            padding: 11px 17px;
+            border: 0;
+            border-radius: 6px;
+            background: #2457a7;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .cancel { background: #64748b; }
+
+        .message {
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+            background: #fee2e2;
+            color: #991b1b;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+    <div class="card">
+
+        <h1>{{ 'Ubah' if item else 'Tambah' }} Master Harga</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="message">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST">
+
+            <div class="field">
+                <label>Kode Barang</label>
+
+                {% if item %}
+                    <input type="text"
+                           value="{{ item.kodeBarang }}"
+                           readonly>
+                    <input type="hidden"
+                           name="kodeBarang"
+                           value="{{ item.kodeBarang }}">
+                {% else %}
+                    <select name="kodeBarang" required>
+                        <option value="">Pilih Barang</option>
+
+                        {% for barang in barang_list %}
+                        <option value="{{ barang.kodeBarang }}">
+                            {{ barang.kodeBarang }} -
+                            {{ barang.merek or '-' }} -
+                            {{ barang.ukuran or '-' }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                {% endif %}
+            </div>
+
+            {% if item %}
+            <div class="field">
+                <label>Merek</label>
+                <input type="text" value="{{ item.merek or '-' }}" readonly>
+            </div>
+
+            <div class="field">
+                <label>Pembuat</label>
+                <input type="text" value="{{ item.pembuat or '-' }}" readonly>
+            </div>
+
+            <div class="field">
+                <label>Ukuran</label>
+                <input type="text" value="{{ item.ukuran or '-' }}" readonly>
+            </div>
+
+            <div class="field">
+                <label>Qty/Box</label>
+                <input type="text" value="{{ item.qtyPerBox or '-' }}" readonly>
+            </div>
+
+            <div class="field">
+                <label>Satuan</label>
+                <input type="text" value="{{ item.satuan or '-' }}" readonly>
+            </div>
+            {% endif %}
+
+            <div class="field">
+                <label>Tanggal Berlaku</label>
+                <input type="date"
+                       name="TanggalBerlaku"
+                       value="{{ item.TanggalBerlaku.strftime('%Y-%m-%d') if item and item.TanggalBerlaku else '' }}">
+            </div>
+
+            <div class="field">
+                <label>Status</label>
+                <select name="Status">
+                    <option value="Active"
+                        {% if not item or item.Status == 'Active' %}selected{% endif %}>
+                        Active
+                    </option>
+
+                    <option value="Inactive"
+                        {% if item and item.Status == 'Inactive' %}selected{% endif %}>
+                        Inactive
+                    </option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Harga AVG (MvAvg)</label>
+                <input type="text"
+                       value="Rp {{ '{:,.0f}'.format(item.HargaAVG|float) if item else '0' }}"
+                       readonly>
+                <div class="hint">
+                    Harga AVG diperbarui otomatis melalui proses Moving Average.
+                </div>
+            </div>
+
+            <div class="field">
+                <label>Harga Jual</label>
+                <input type="number"
+                       name="HargaJual"
+                       min="0"
+                       step="1"
+                       value="{{ item.HargaJual if item else 0 }}"
+                       required>
+                <div class="hint">
+                    Harga jual dapat diatur sesuai kebijakan toko.
+                </div>
+            </div>
+
+            <div class="actions">
+                <button type="submit">Simpan</button>
+
+                <a href="{{ url_for('list_master_harga') }}"
+                   class="btn cancel">
+                    Batal
+                </a>
+            </div>
+
+        </form>
+    </div>
+</div>
+</body>
+</html>

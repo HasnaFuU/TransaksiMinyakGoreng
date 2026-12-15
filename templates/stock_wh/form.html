@@ -1,0 +1,390 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Form Stock Warehouse</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: "Segoe UI", sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #F3F5F9;
+            color: #263445;
+        }
+
+        header {
+            background: #172B4D;
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        header span {
+            color: #B9C9DF;
+            font-size: 13px;
+        }
+
+        .container {
+            max-width: 680px;
+            margin: 35px auto;
+            padding: 0 18px;
+        }
+
+        h2 {
+            color: #172B4D;
+            margin-bottom: 5px;
+        }
+
+        .subjudul {
+            color: #718096;
+            font-size: 14px;
+            margin-bottom: 22px;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #E2E8F0;
+            border-radius: 10px;
+            padding: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid #D9E1EC;
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+            background: white;
+        }
+
+        input:focus, select:focus {
+            border-color: #2563EB;
+        }
+
+        input[readonly] {
+            background: #EEF2F7;
+            color: #475569;
+        }
+
+        .info {
+            background: #EFF6FF;
+            color: #1E40AF;
+            border-radius: 6px;
+            padding: 12px;
+            font-size: 12px;
+            margin-bottom: 18px;
+            line-height: 1.6;
+        }
+
+        .hasil {
+            background: #F0FDF4;
+            border: 1px solid #BBF7D0;
+            padding: 15px;
+            border-radius: 7px;
+            margin-bottom: 20px;
+        }
+
+        .hasil small {
+            display: block;
+            color: #64748B;
+            margin-bottom: 5px;
+        }
+
+        .hasil strong {
+            font-size: 22px;
+            color: #15803D;
+        }
+
+        .tombol {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 22px;
+        }
+
+        .btn {
+            text-decoration: none;
+            border: none;
+            border-radius: 6px;
+            padding: 11px 20px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: #2563EB;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #E8EDF3;
+            color: #475569;
+        }
+
+        .flash {
+            padding: 12px;
+            margin-bottom: 15px;
+            background: #FEF2F2;
+            color: #B91C1C;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <strong>PUTU MAHMUD</strong>
+    <span>STOCK WAREHOUSE</span>
+</header>
+
+<main class="container">
+
+    <h2>Form Input Stock Warehouse</h2>
+    <p class="subjudul">
+        Catat perubahan persediaan barang.
+    </p>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <div class="flash">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <section class="card">
+
+        <form method="POST">
+
+            <div class="form-group">
+                <label for="kodeBarang">Kode Barang</label>
+
+                <select name="kodeBarang" id="kodeBarang" required>
+                    <option value="">-- Pilih Barang --</option>
+
+                    {% for item in master %}
+                    <option
+                        value="{{ item.kodeBarang }}"
+                        data-qty="{{ item.qtyPerBox }}"
+                        {% if pilihan == item.kodeBarang %}selected{% endif %}
+                    >
+                        {{ item.kodeBarang }} - {{ item.merekBarang }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="info">
+                Penulisan stok menggunakan format <b>pcs/dus</b>.
+                <br>
+                Contoh: 4/20 berarti 4 pcs dan 20 dus.
+                <br>
+                Kapasitas pcs per dus diambil dari Master Barang.
+            </div>
+
+            <div class="form-group">
+                <label for="qtyPerBox">Isi per Dus (pcs)</label>
+                <input type="text" id="qtyPerBox" readonly value="-">
+            </div>
+
+            <div class="form-group">
+                <label for="stockSebelum">Stock Sebelum</label>
+                <input
+                    type="text"
+                    id="stockSebelum"
+                    readonly
+                    value="{{ stok_sebelum }}"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="stockPembelian">
+                    Stock Pembelian (pcs/dus)
+                </label>
+                <input
+                    type="text"
+                    name="stockPembelian"
+                    id="stockPembelian"
+                    value="0/0"
+                    placeholder="Contoh: 4/2"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="stockPenjualan">
+                    Stock Penjualan (pcs/dus)
+                </label>
+                <input
+                    type="text"
+                    name="stockPenjualan"
+                    id="stockPenjualan"
+                    value="0/0"
+                    placeholder="Contoh: 4/2"
+                    required
+                >
+            </div>
+
+            <div class="hasil">
+                <small>Perkiraan Stock Akhir</small>
+                <strong id="stockAkhir">0/0</strong>
+            </div>
+
+            <div class="tombol">
+                <a href="{{ url_for('list_stock_wh') }}"
+                   class="btn btn-secondary">
+                    Batal
+                </a>
+
+                <button type="submit" class="btn btn-primary">
+                    Simpan Stok
+                </button>
+            </div>
+
+        </form>
+    </section>
+</main>
+
+<script>
+    const master = {{ master | tojson }};
+    const kodeSelect = document.getElementById("kodeBarang");
+
+    const qtyInput = document.getElementById("qtyPerBox");
+    const sebelumInput = document.getElementById("stockSebelum");
+    const pembelianInput = document.getElementById("stockPembelian");
+    const penjualanInput = document.getElementById("stockPenjualan");
+    const akhirOutput = document.getElementById("stockAkhir");
+
+    function keTotal(teks, kapasitas) {
+        teks = teks.trim().replace(/\s/g, "");
+
+        if (!teks) return 0;
+
+        const bagian = teks.split("/");
+
+        if (bagian.length === 1) {
+            return Number(bagian[0]);
+        }
+
+        if (bagian.length !== 2) {
+            throw new Error("Format harus pcs/dus.");
+        }
+
+        const pcs = Number(bagian[0]);
+        const dus = Number(bagian[1]);
+
+        if (
+            !Number.isInteger(pcs) ||
+            !Number.isInteger(dus) ||
+            pcs < 0 ||
+            dus < 0
+        ) {
+            throw new Error("Isi stok harus berupa angka bulat positif.");
+        }
+
+        return pcs + (dus * kapasitas);
+    }
+
+    function keTampilan(total, kapasitas) {
+        if (!Number.isInteger(total) || total < 0 || kapasitas <= 0) {
+            return "-";
+        }
+
+        const dus = Math.floor(total / kapasitas);
+        const pcs = total % kapasitas;
+
+        return `${pcs}/${dus}`;
+    }
+
+    function hitung() {
+        const barang = master.find(
+            item => item.kodeBarang === kodeSelect.value
+        );
+
+        if (!barang || !barang.qtyPerBox) {
+            qtyInput.value = "-";
+            akhirOutput.textContent = "-";
+            return;
+        }
+
+        const kapasitas = Number(barang.qtyPerBox);
+        qtyInput.value = kapasitas;
+
+        try {
+            const sebelum = keTotal(sebelumInput.value, kapasitas);
+            const pembelian = keTotal(pembelianInput.value, kapasitas);
+            const penjualan = keTotal(penjualanInput.value, kapasitas);
+
+            const akhir = sebelum + pembelian - penjualan;
+
+            akhirOutput.textContent = akhir < 0
+                ? "Stok tidak mencukupi"
+                : keTampilan(akhir, kapasitas);
+
+        } catch (error) {
+            akhirOutput.textContent = "Periksa format input";
+        }
+    }
+
+    async function muatStokSebelum() {
+        if (!kodeSelect.value) {
+            sebelumInput.value = "0/0";
+            hitung();
+            return;
+        }
+
+        try {
+            const response = await fetch(
+                `/stock-wh/stok-terakhir/${encodeURIComponent(kodeSelect.value)}`
+            );
+
+            const hasil = await response.json();
+
+            if (!response.ok) {
+                throw new Error(hasil.error || "Gagal mengambil stok.");
+            }
+
+            sebelumInput.value = hasil.stok;
+            hitung();
+
+        } catch (error) {
+            alert(error.message);
+        }
+    }
+
+    kodeSelect.addEventListener("change", muatStokSebelum);
+    pembelianInput.addEventListener("input", hitung);
+    penjualanInput.addEventListener("input", hitung);
+
+    if (kodeSelect.value) {
+        muatStokSebelum();
+    } else {
+        hitung();
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,270 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ "Edit" if mode == "edit" else "Tambah" }} Pembelian - Putu Mahmud</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f3f5f9;
+            color: #263445;
+        }
+        .header {
+            height: 58px;
+            background: #172b4d;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+        }
+        .brand { font-size: 17px; font-weight: 700; }
+        .header-label { color: #b9c9df; font-size: 12px; }
+        .container { max-width: 950px; margin: 28px auto; padding: 0 20px; }
+        h1 { color: #172b4d; font-size: 24px; margin: 0 0 6px; }
+        .subtitle { color: #718096; font-size: 14px; margin: 0 0 22px; }
+        .card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 25px;
+        }
+        .section-title {
+            color: #172b4d;
+            font-size: 15px;
+            font-weight: 700;
+            margin: 0 0 18px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px 22px;
+        }
+        .field { display: flex; flex-direction: column; gap: 7px; }
+        .field.full { grid-column: 1 / -1; }
+        label { font-size: 13px; font-weight: 600; color: #475569; }
+        input, textarea {
+            width: 100%;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 11px 12px;
+            font: inherit;
+            font-size: 13px;
+            outline: none;
+            background: white;
+        }
+        input:focus, textarea:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px #dbeafe;
+        }
+        input[readonly] { background: #f1f5f9; color: #475569; }
+        textarea { min-height: 85px; resize: vertical; }
+        .hint { font-size: 11px; color: #94a3b8; }
+        .lookup-message { font-size: 12px; min-height: 17px; color: #64748b; }
+        .lookup-message.success { color: #15803d; }
+        .lookup-message.error { color: #dc2626; }
+        .divider { border: 0; border-top: 1px solid #e8edf3; margin: 25px 0; }
+        .actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 25px;
+        }
+        .button {
+            display: inline-block;
+            border: 0;
+            border-radius: 6px;
+            padding: 11px 18px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .primary { background: #2563eb; color: white; }
+        .secondary { background: #edf2f7; color: #475569; }
+        .error-box {
+            background: #fef2f2;
+            color: #b91c1c;
+            padding: 12px 15px;
+            border-radius: 6px;
+            font-size: 13px;
+            margin-bottom: 18px;
+        }
+        @media (max-width: 650px) {
+            .grid { grid-template-columns: 1fr; }
+            .field.full { grid-column: auto; }
+            .card { padding: 18px; }
+            .header { padding: 0 16px; }
+        }
+    </style>
+</head>
+<body>
+
+<header class="header">
+    <div class="brand">PUTU MAHMUD</div>
+    <div class="header-label">TRANSAKSI PEMBELIAN</div>
+</header>
+
+<main class="container">
+    <h1>{{ "Edit Pembelian" if mode == "edit" else "Tambah Pembelian" }}</h1>
+    <p class="subtitle">
+        {{ "Perbarui informasi transaksi pembelian barang." if mode == "edit"
+           else "Masukkan informasi pembelian barang dari supplier." }}
+    </p>
+
+    {% if error %}
+        <div class="error-box">{{ error }}</div>
+    {% endif %}
+
+    <section class="card">
+        <form method="POST"
+              action="{% if mode == 'edit' %}{{ url_for('edit_transaksi_pembelian', id_transaksi=data['id']) }}{% else %}{{ url_for('tambah_transaksi_pembelian') }}{% endif %}">
+
+            <h2 class="section-title">Informasi Barang</h2>
+
+            <div class="grid">
+                <div class="field">
+                    <label for="kodeBarang">Kode Barang / Barcode *</label>
+                    <input type="text" id="kodeBarang" name="kodeBarang"
+                           value="{{ data.get('kodeBarang', '') }}"
+                           placeholder="Ketik atau scan barcode"
+                           autocomplete="off" required autofocus>
+                    <span class="hint">Scan barcode atau ketik kode barang, lalu tekan Enter/Tab.</span>
+                    <span id="lookupMessage" class="lookup-message"></span>
+                </div>
+
+                <div class="field">
+                    <label for="merekBarang">Merek *</label>
+                    <input type="text" id="merekBarang" name="Merek"
+                           value="{{ data.get('merekBarang', data.get('Merek', '')) }}"
+                           placeholder="Terisi otomatis" readonly required>
+                </div>
+
+                <div class="field">
+                    <label for="pembuat">Pembuat *</label>
+                    <input type="text" id="pembuat" name="Pembuat"
+                           value="{{ data.get('Pembuat', '') }}"
+                           placeholder="Terisi otomatis" readonly required>
+                </div>
+
+                <div class="field">
+                    <label for="ukuran">Ukuran *</label>
+                    <input type="text" id="ukuran" name="Ukuran"
+                           value="{{ data.get('Ukuran', '') }}"
+                           placeholder="Terisi otomatis" readonly required>
+                </div>
+            </div>
+
+            <hr class="divider">
+
+            <h2 class="section-title">Detail Pembelian</h2>
+
+            <div class="grid">
+                <div class="field">
+                    <label for="Qty">Qty Pembelian *</label>
+                    <input type="number" id="Qty" name="Qty" min="1"
+                           value="{{ data.get('Qty', '') }}"
+                           placeholder="Masukkan jumlah pembelian" required>
+                </div>
+
+                <div class="field">
+                    <label for="Harga">Harga *</label>
+                    <input type="number" id="Harga" name="Harga" min="0"
+                           value="{{ data.get('Harga', '') }}"
+                           placeholder="Masukkan harga" required>
+                </div>
+
+                <div class="field">
+                    <label for="Tanggal">Tanggal Pembelian *</label>
+                    <input type="date" id="Tanggal" name="Tanggal"
+                           value="{{ tanggal_form }}"
+                           required>
+                </div>
+
+                <div class="field">
+                    <label for="namaPenjual">Nama Penjual / Supplier *</label>
+                    <input type="text" id="namaPenjual" name="namaPenjual"
+                           value="{{ data.get('namaPenjual', '') }}"
+                           placeholder="Nama supplier" required>
+                </div>
+
+                <div class="field full">
+                    <label for="Keterangan">Keterangan</label>
+                    <textarea id="Keterangan" name="Keterangan"
+                              placeholder="Keterangan tambahan (opsional)">{{ data.get('Keterangan', '') }}</textarea>
+                </div>
+            </div>
+
+            <div class="actions">
+                <a href="{{ url_for('halaman_transaksi_pembelian') }}"
+                   class="button secondary">Batal</a>
+                <button type="submit" class="button primary">
+                    {{ "Simpan Perubahan" if mode == "edit" else "Simpan Pembelian" }}
+                </button>
+            </div>
+        </form>
+    </section>
+</main>
+
+<script>
+    // Data Master Barang dikirim dari Flask.
+    const masterBarang = {{ master_barang | tojson }};
+
+    const inputKode = document.getElementById("kodeBarang");
+    const inputMerek = document.getElementById("merekBarang");
+    const inputPembuat = document.getElementById("pembuat");
+    const inputUkuran = document.getElementById("ukuran");
+    const pesan = document.getElementById("lookupMessage");
+
+    function isiOtomatis() {
+        const kode = inputKode.value.trim();
+
+        if (!kode) {
+            inputMerek.value = "";
+            inputPembuat.value = "";
+            inputUkuran.value = "";
+            pesan.textContent = "";
+            pesan.className = "lookup-message";
+            return;
+        }
+
+        const barang = masterBarang[kode];
+
+        if (barang) {
+            inputMerek.value = barang.merek;
+            inputPembuat.value = barang.pembuat;
+            inputUkuran.value = barang.ukuran;
+
+            pesan.textContent = "Data barang ditemukan.";
+            pesan.className = "lookup-message success";
+        } else {
+            inputMerek.value = "";
+            inputPembuat.value = "";
+            inputUkuran.value = "";
+
+            pesan.textContent = "Kode barang tidak ditemukan di Master Barang.";
+            pesan.className = "lookup-message error";
+        }
+    }
+
+    // Untuk input manual maupun barcode scanner.
+    inputKode.addEventListener("input", isiOtomatis);
+    inputKode.addEventListener("change", isiOtomatis);
+    inputKode.addEventListener("keydown", function(event) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            isiOtomatis();
+            document.getElementById("Qty").focus();
+        }
+    });
+
+    // Jalankan juga saat form edit dibuka.
+    isiOtomatis();
+</script>
+
+</body>
+</html>

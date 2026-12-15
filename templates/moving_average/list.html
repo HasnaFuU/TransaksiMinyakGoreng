@@ -1,0 +1,230 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moving Average - Putu Mahmud</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 25px;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #263238;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 25px;
+        }
+
+        .subtitle {
+            color: #718096;
+            margin-top: 7px;
+            font-size: 14px;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,.05);
+        }
+
+        .filter {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        input {
+            padding: 10px 13px;
+            border: 1px solid #d8dee8;
+            border-radius: 6px;
+            min-width: 240px;
+        }
+
+        button, .btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            background: #2457a7;
+            color: white;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .btn-reset {
+            background: #64748b;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1100px;
+            font-size: 13px;
+        }
+
+        th, td {
+            padding: 12px 10px;
+            text-align: center;
+            border-bottom: 1px solid #e8edf3;
+            white-space: nowrap;
+        }
+
+        th {
+            background: #edf2f8;
+            color: #334155;
+        }
+
+        tr:hover td {
+            background: #f8fafc;
+        }
+
+        .curr {
+            color: #15803d;
+            font-weight: bold;
+        }
+
+        .prev {
+            color: #64748b;
+        }
+
+        .empty {
+            padding: 30px;
+            color: #718096;
+        }
+
+        .back {
+            color: #2457a7;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            .card {
+                padding: 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <div class="header">
+        <div>
+            <h1>MOVING AVERAGE</h1>
+            <div class="subtitle">
+                Riwayat perhitungan harga rata-rata persediaan
+            </div>
+        </div>
+
+        <a href="{{ url_for('beranda') }}" class="back">
+            Kembali ke Dashboard
+        </a>
+    </div>
+
+    <div class="card">
+
+        <form method="GET"
+              action="{{ url_for('list_moving_average') }}"
+              class="filter">
+
+            <input
+                type="text"
+                name="kode"
+                placeholder="Cari kode barang..."
+                value="{{ kode }}"
+            >
+
+            <button type="submit">Cari</button>
+
+            <a href="{{ url_for('list_moving_average') }}"
+               class="btn btn-reset">
+                Reset
+            </a>
+        </form>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>Tanggal</th>
+                        <th>Kode Barang</th>
+                        <th>Stock Baru</th>
+                        <th>Harga Beli</th>
+                        <th>Total Beli</th>
+                        <th>Stock MvAvg</th>
+                        <th>Harga Stock MvAvg</th>
+                        <th>MvAvg</th>
+                        <th>Status</th>
+                        <th>Satuan</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for row in data %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ row[0].strftime('%d-%m-%Y %H:%M') if row[0] else '-' }}</td>
+                        <td>{{ row[1] }}</td>
+                        <td>{{ "{:,.2f}".format(row[2]|float) }}</td>
+                        <td>Rp {{ "{:,.0f}".format(row[3]|float) }}</td>
+                        <td>Rp {{ "{:,.0f}".format(row[4]|float) }}</td>
+                        <td>{{ "{:,.2f}".format(row[5]|float) }}</td>
+                        <td>Rp {{ "{:,.0f}".format(row[6]|float) }}</td>
+                        <td><strong>Rp {{ "{:,.0f}".format(row[7]|float) }}</strong></td>
+
+                        <td class="{{ 'curr' if row[8] == 'Curr' else 'prev' }}">
+                            {{ row[8] }}
+                        </td>
+
+                        <td>{{ row[9] or '-' }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="11" class="empty">
+                            Belum ada riwayat Moving Average.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+</body>
+</html>

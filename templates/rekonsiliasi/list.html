@@ -1,0 +1,410 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rekonsiliasi - PUTU MAHMUD</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #263238;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .header {
+            background: #173f35;
+            color: white;
+            padding: 24px 28px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            font-size: 22px;
+            margin-bottom: 6px;
+        }
+
+        .header p {
+            color: #d4e5dd;
+            font-size: 13px;
+        }
+
+        .judul {
+            margin-bottom: 20px;
+        }
+
+        .judul h2 {
+            font-size: 23px;
+            margin-bottom: 7px;
+        }
+
+        .judul p {
+            color: #718096;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .flash {
+            padding: 13px 16px;
+            background: #fff4d6;
+            border: 1px solid #f1d58a;
+            color: #765b12;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .ringkasan {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .ringkasan-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,.04);
+        }
+
+        .ringkasan-card span {
+            display: block;
+            color: #718096;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        .ringkasan-card strong {
+            font-size: 26px;
+            color: #173f35;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 10px;
+            padding: 22px;
+            margin-bottom: 22px;
+            box-shadow: 0 2px 8px rgba(0,0,0,.04);
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+
+        .panel-header h3 {
+            font-size: 17px;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 13px 12px;
+            text-align: left;
+            border-bottom: 1px solid #edf0f2;
+            font-size: 13px;
+        }
+
+        th {
+            background: #f7f9f8;
+            color: #52645c;
+            font-weight: 600;
+        }
+
+        tbody tr:hover {
+            background: #fafcfb;
+        }
+
+        .kosong {
+            text-align: center;
+            color: #89949d;
+            padding: 25px;
+        }
+
+        .aksi {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 7px;
+            padding: 11px 17px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            display: inline-block;
+        }
+
+        .btn-refresh {
+            background: #e9efec;
+            color: #315448;
+        }
+
+        .btn-proses {
+            background: #19734f;
+            color: white;
+        }
+
+        .btn-keluar {
+            background: #e9ecef;
+            color: #46535e;
+        }
+
+        .btn:hover {
+            opacity: .88;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .berhasil {
+            background: #e1f4e9;
+            color: #187346;
+        }
+
+        .gagal {
+            background: #fde8e7;
+            color: #b42318;
+        }
+
+        .jadwal {
+            color: #52645c;
+            text-transform: capitalize;
+        }
+
+        .footer-aksi {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 18px;
+        }
+
+        .keterangan {
+            color: #7b8790;
+            font-size: 12px;
+        }
+
+        @media (max-width: 700px) {
+            .ringkasan {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                margin: 18px auto;
+                padding: 0 12px;
+            }
+
+            .panel {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <header class="header">
+        <h1>PUTU MAHMUD</h1>
+        <p>SISTEM INFORMASI TOKO GROSIR</p>
+    </header>
+
+    <section class="judul">
+        <h2>Rekonsiliasi Stok</h2>
+        <p>
+            Proses pembaruan transaksi pembelian ke Stock WH.
+            Rekonsiliasi otomatis dijalankan setiap hari pukul 04.00.
+            Kamu juga dapat menjalankan proses secara manual.
+        </p>
+    </section>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <div class="flash">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <section class="ringkasan">
+        <div class="ringkasan-card">
+            <span>Transaksi Menunggu</span>
+            <strong>{{ pratinjau.transaksi }}</strong>
+        </div>
+
+        <div class="ringkasan-card">
+            <span>Barang Menunggu</span>
+            <strong>{{ pratinjau.barang }}</strong>
+        </div>
+
+        <div class="ringkasan-card">
+            <span>Batas Rekonsiliasi</span>
+            <strong style="font-size:17px;">
+                {{ pratinjau.batas.strftime("%d-%m-%Y %H:%M") }}
+            </strong>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-header">
+            <h3>Menunggu Rekonsiliasi</h3>
+
+            <a href="{{ url_for('list_rekonsiliasi') }}"
+               class="btn btn-refresh">
+                Segarkan
+            </a>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>Kode Barang</th>
+                        <th>Jumlah Transaksi</th>
+                        <th>Jumlah Masuk</th>
+                        <th>Satuan</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in pratinjau.rincian %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ item[0] }}</td>
+                        <td>{{ item[1] }}</td>
+                        <td>{{ "{:,.0f}".format(item[2]).replace(",", ".") }}</td>
+                        <td>{{ item[3] }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="kosong">
+                            Tidak ada transaksi yang menunggu rekonsiliasi.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="footer-aksi">
+            <span class="keterangan">
+                Barang biasa dikonversi ke PCS. Gas mengikuti satuan Master Barang.
+            </span>
+
+            <form method="POST"
+                  action="{{ url_for('proses_rekonsiliasi') }}"
+                  onsubmit="return konfirmasiRekonsiliasi();">
+
+                <button type="submit"
+                        class="btn btn-proses"
+                        {% if pratinjau.transaksi == 0 %}disabled{% endif %}>
+                    Proses Rekonsiliasi
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-header">
+            <h3>Riwayat Rekonsiliasi</h3>
+            <span class="keterangan">20 proses terakhir</span>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>Waktu</th>
+                        <th>Pemicu</th>
+                        <th>Transaksi</th>
+                        <th>Barang</th>
+                        <th>Status</th>
+                        <th>Keterangan</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in riwayat %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ item[0] }}</td>
+                        <td class="jadwal">{{ item[1] }}</td>
+                        <td>{{ item[2] }}</td>
+                        <td>{{ item[3] }}</td>
+                        <td>
+                            {% if item[4]|lower == "berhasil" %}
+                                <span class="status berhasil">{{ item[4] }}</span>
+                            {% else %}
+                                <span class="status gagal">{{ item[4] }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ item[5] }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="kosong">
+                            Belum ada riwayat rekonsiliasi.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <div class="aksi">
+        <a href="/" class="btn btn-keluar">Kembali</a>
+    </div>
+
+</div>
+
+<script>
+    function konfirmasiRekonsiliasi() {
+        return confirm(
+            "Jalankan rekonsiliasi sekarang? Transaksi yang memenuhi syarat akan diperbarui ke Stock WH."
+        );
+    }
+</script>
+
+</body>
+</html>

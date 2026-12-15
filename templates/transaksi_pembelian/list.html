@@ -1,0 +1,221 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transaksi Pembelian - Putu Mahmud</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f3f5f9;
+            color: #263445;
+        }
+        .header {
+            height: 58px;
+            background: #172b4d;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+        }
+        .brand { font-size: 17px; font-weight: 700; }
+        .header-label { color: #b9c9df; font-size: 12px; }
+        .container { padding: 28px 30px; }
+        h1 { color: #172b4d; font-size: 24px; margin: 0 0 6px; }
+        .subtitle { color: #718096; margin: 0 0 22px; font-size: 14px; }
+        .card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 20px;
+            gap: 12px;
+        }
+        .card-header h2 { font-size: 16px; margin: 0; }
+        .button {
+            display: inline-block;
+            border: 0;
+            border-radius: 6px;
+            padding: 10px 15px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .primary { background: #2563eb; color: white; }
+        .secondary { background: #edf2f7; color: #475569; }
+        .table-wrap { overflow-x: auto; }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            min-width: 1250px;
+            font-size: 12px;
+        }
+        th {
+            background: #eaf0f7;
+            color: #34445a;
+            text-align: left;
+            padding: 13px 12px;
+            white-space: nowrap;
+        }
+        td {
+            border-bottom: 1px solid #edf0f4;
+            padding: 12px;
+            white-space: nowrap;
+        }
+        tbody tr:hover { background: #f8fafc; }
+        .action {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .status {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 20px;
+            background: #eef2ff;
+            color: #4338ca;
+            font-size: 11px;
+        }
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            color: #64748b;
+            font-size: 13px;
+        }
+        .pagination a {
+            text-decoration: none;
+            color: #2563eb;
+            font-weight: 600;
+            margin-left: 14px;
+        }
+        .message {
+            margin-bottom: 15px;
+            padding: 12px 15px;
+            border-radius: 6px;
+            background: #eff6ff;
+            color: #1d4ed8;
+            font-size: 13px;
+        }
+        .empty { text-align: center; color: #94a3b8; padding: 35px; }
+        @media (max-width: 700px) {
+            .header { padding: 0 16px; }
+            .container { padding: 20px 14px; }
+            .card-header { align-items: flex-start; flex-direction: column; }
+            .pagination { gap: 12px; flex-wrap: wrap; }
+        }
+    </style>
+</head>
+<body>
+
+<header class="header">
+    <div class="brand">PUTU MAHMUD</div>
+    <div class="header-label">TRANSAKSI PEMBELIAN</div>
+</header>
+
+<main class="container">
+    <h1>Pembelian Barang</h1>
+    <p class="subtitle">Daftar seluruh transaksi pembelian barang.</p>
+
+    {% if pesan %}
+        <div class="message">{{ pesan }}</div>
+    {% endif %}
+
+    <section class="card">
+        <div class="card-header">
+            <h2>Data Pembelian</h2>
+            <a href="{{ url_for('tambah_transaksi_pembelian') }}"
+               class="button primary">+ Tambah Pembelian</a>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Kode Barang</th>
+                        <th>Merek</th>
+                        <th>Pembuat</th>
+                        <th>Ukuran</th>
+                        <th>Qty</th>
+                        <th>Harga</th>
+                        <th>Tanggal</th>
+                        <th>Nama Penjual</th>
+                        <th>Status Update Stok</th>
+                        <th>Status Transaksi</th>
+                        <th>Keterangan</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in data %}
+                    <tr>
+                        <td>{{ row[11] }}</td>
+                        <td>{{ row[0] }}</td>
+                        <td>{{ row[1] }}</td>
+                        <td>{{ row[2] }}</td>
+                        <td>{{ row[3] }}</td>
+                        <td>{{ row[4] }}</td>
+                        <td>{{ "{:,.0f}".format(row[5]|float).replace(",", ".") }}</td>
+                        <td>{{ row[6] }}</td>
+                        <td>{{ row[7] }}</td>
+                        <td><span class="status">{{ row[8] }}</span></td>
+                        <td><span class="status">{{ row[9] }}</span></td>
+                        <td>{{ row[10] }}</td>
+                        <td>
+                            <a class="action"
+                                href="{{ url_for('edit_transaksi_pembelian', id_transaksi=row[11]) }}">
+                                Edit
+                            </a>
+
+                            <form method="POST"
+                                action="{{ url_for('hapus_transaksi_pembelian', id_transaksi=row[11]) }}"
+                                style="display:inline"
+                                onsubmit="return confirm('Yakin ingin menghapus transaksi ini?')">
+                                <button type="submit"
+                                        style="border:0;background:none;color:#dc2626;cursor:pointer;font-weight:600;margin-left:8px">
+                                    Hapus
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="13" class="empty">Belum ada data transaksi pembelian.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="pagination">
+            <span>Halaman {{ halaman }} dari {{ total_halaman }}</span>
+            <div>
+                {% if halaman > 1 %}
+                    <a href="{{ url_for('halaman_transaksi_pembelian', halaman=halaman-1) }}">‹ Sebelumnya</a>
+                {% endif %}
+                {% if halaman < total_halaman %}
+                    <a href="{{ url_for('halaman_transaksi_pembelian', halaman=halaman+1) }}">Berikutnya ›</a>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <p style="margin-top:18px">
+        <a href="{{ url_for('beranda') }}" class="button secondary">Kembali ke Beranda</a>
+    </p>
+</main>
+
+</body>
+</html>

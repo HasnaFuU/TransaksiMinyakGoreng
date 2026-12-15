@@ -1,0 +1,273 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Warehouse - Putu Mahmud</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: "Segoe UI", sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #F3F5F9;
+            color: #263445;
+        }
+
+        header {
+            background: #172B4D;
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header strong {
+            font-size: 18px;
+        }
+
+        header span {
+            color: #B9C9DF;
+            font-size: 13px;
+        }
+
+        .container {
+            padding: 28px;
+        }
+
+        .judul {
+            margin-bottom: 20px;
+        }
+
+        .judul h2 {
+            margin: 0 0 5px;
+            color: #172B4D;
+        }
+
+        .judul p {
+            margin: 0;
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #E2E8F0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 18px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #E8EDF3;
+        }
+
+        .card-header h3 {
+            margin: 0;
+            font-size: 16px;
+        }
+
+        .btn {
+            display: inline-block;
+            text-decoration: none;
+            border: none;
+            border-radius: 6px;
+            padding: 10px 16px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: #2563EB;
+            color: white;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            padding: 15px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th {
+            background: #F8FAFC;
+            color: #475569;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: .3px;
+        }
+
+        th, td {
+            padding: 13px 12px;
+            border-bottom: 1px solid #E8EDF3;
+            text-align: center;
+            font-size: 13px;
+        }
+
+        td:first-child, th:first-child {
+            text-align: left;
+        }
+
+        .stok {
+            font-weight: 700;
+            color: #172B4D;
+        }
+
+        .stok-akhir {
+            color: #15803D;
+            font-weight: 700;
+        }
+
+        .kosong {
+            padding: 35px;
+            color: #718096;
+            text-align: center;
+        }
+
+        .keterangan {
+            padding: 14px 20px;
+            color: #718096;
+            font-size: 12px;
+            background: #FAFBFD;
+        }
+
+        .flash {
+            padding: 12px 16px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+            background: #FEF2F2;
+            color: #B91C1C;
+            font-size: 13px;
+        }
+
+        @media (max-width: 650px) {
+            .container {
+                padding: 16px;
+            }
+
+            header {
+                padding: 14px 18px;
+            }
+
+            .card-header {
+                align-items: flex-start;
+                gap: 12px;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <strong>PUTU MAHMUD</strong>
+    <span>STOCK WAREHOUSE</span>
+</header>
+
+<main class="container">
+
+    <div class="judul">
+        <h2>Stock Warehouse</h2>
+        <p>Informasi persediaan barang berdasarkan kode barang.</p>
+    </div>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <div class="flash">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <section class="card">
+
+        <div class="card-header">
+            <h3>Data Stok Barang</h3>
+
+            <a href="{{ url_for('form_stock_wh') }}"
+               class="btn btn-primary">
+                + Tambah Stok
+            </a>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Kode Barang</th>
+                        <th>Merek</th>
+                        <th>Pembuat</th>
+                        <th>Ukuran</th>
+                        <th>Stock Sebelum</th>
+                        <th>Pembelian</th>
+                        <th>Penjualan</th>
+                        <th>Stock Akhir</th>
+                        <th>Tanggal</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in data %}
+                    <tr>
+                        <td>{{ item.kodeBarang }}</td>
+                        <td>{{ item.merekBarang }}</td>
+                        <td>{{ item.pembuat }}</td>
+                        <td>{{ item.ukuran }}</td>
+
+                        <td class="stok">
+                            {{ item.stockSebelum }}
+                        </td>
+
+                        <td>
+                            {{ item.stockPembelian }}
+                        </td>
+
+                        <td>
+                            {{ item.stockPenjualan }}
+                        </td>
+
+                        <td class="stok-akhir">
+                            {{ item.stockAkhir }}
+                        </td>
+
+                        <td>
+                            {{ item.Tanggal.strftime('%d-%m-%Y') if item.Tanggal else '-' }}
+                        </td>
+                    </tr>
+
+                    {% else %}
+                    <tr>
+                        <td colspan="9" class="kosong">
+                            Belum ada catatan stok barang.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="keterangan">
+            Format stok: sisa pcs / jumlah dus. Contoh 4/20 berarti
+            4 pcs dan 20 dus. Kapasitas dus mengikuti Master Barang.
+        </div>
+
+    </section>
+
+</main>
+
+</body>
+</html>
