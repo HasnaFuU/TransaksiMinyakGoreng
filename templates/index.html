@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Toko Grosir Putu Mahmud</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #263238;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 30px;
+        }
+
+        .header {
+            background: #ffffff;
+            padding: 25px 30px;
+            border-radius: 12px;
+            margin-bottom: 35px;
+            border-left: 5px solid #2563eb;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 7px;
+        }
+
+        .header p {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .welcome {
+            margin-bottom: 25px;
+        }
+
+        .welcome h2 {
+            font-size: 23px;
+            margin-bottom: 8px;
+        }
+
+        .welcome p {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+        }
+
+        .menu-card {
+            display: block;
+            background: #ffffff;
+            padding: 25px 20px;
+            min-height: 145px;
+            border-radius: 12px;
+            text-decoration: none;
+            color: #263238;
+            border: 1px solid #e5eaf0;
+            transition: 0.2s ease;
+        }
+
+        .menu-card:hover {
+            transform: translateY(-4px);
+            border-color: #2563eb;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+        }
+
+        .menu-number {
+            display: block;
+            color: #2563eb;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .menu-card h3 {
+            font-size: 17px;
+            margin-bottom: 8px;
+        }
+
+        .menu-card p {
+            font-size: 13px;
+            color: #718096;
+            line-height: 1.5;
+        }
+
+        .footer {
+            margin-top: 40px;
+            text-align: center;
+            color: #9aa5b1;
+            font-size: 12px;
+        }
+
+        /* Tablet */
+        @media (max-width: 900px) {
+            .menu-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* Handphone */
+        @media (max-width: 500px) {
+            .container {
+                padding: 18px;
+            }
+
+            .header {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 20px;
+            }
+
+            .menu-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <header class="header">
+            <div>
+                <h1>Toko Grosir Putu Mahmud</h1>
+                <p>Sistem Informasi Pengelolaan Toko</p>
+            </div>
+        </header>
+
+        <main>
+            <section class="welcome">
+                <h2>Dashboard</h2>
+                <p>Silakan pilih menu yang ingin dibuka.</p>
+            </section>
+
+            <section class="menu-grid">
+
+                <a href="/master-barang" class="menu-card">
+                    <span class="menu-number">01</span>
+                    <h3>Master Barang</h3>
+                    <p>Pengelolaan data barang</p>
+                </a>
+
+                <a href="/transaksi-pembelian" class="menu-card">
+                    <span class="menu-number">02</span>
+                    <h3>Transaksi Pembelian</h3>
+                    <p>Pencatatan pembelian barang</p>
+                </a>
+
+                <a href="/stock-wh" class="menu-card">
+                    <span class="menu-number">03</span>
+                    <h3>none</h3>
+                    <p>Pengelolaan stok gudang</p>
+                </a>
+
+                <a href="/rekonsiliasi" class="menu-card">
+                    <span class="menu-number">04</span>
+                    <h3>none</h3>
+                    <p>Pemeriksaan dan pencocokan data</p>
+                </a>
+
+                <a href="/riwayat-aktivitas" class="menu-card">
+                    <span class="menu-number">05</span>
+                    <h3>none</h3>
+                    <p>Catatan aktivitas pengguna</p>
+                </a>
+
+                <a href="/laporan" class="menu-card">
+                    <span class="menu-number">06</span>
+                    <h3>none</h3>
+                    <p>Informasi dan laporan toko</p>
+                </a>
+
+                <a href="/pengaturan" class="menu-card">
+                    <span class="menu-number">07</span>
+                    <h3>none</h3>
+                    <p>Pengaturan aplikasi</p>
+                </a>
+
+                <a href="/profil" class="menu-card">
+                    <span class="menu-number">08</span>
+                    <h3>none</h3>
+                    <p>Informasi pengguna</p>
+                </a>
+
+            </section>
+        </main>
+
+        <footer class="footer"></footer>
+
+    </div>
+
+</body>
+</html>

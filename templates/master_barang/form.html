@@ -1,0 +1,344 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Form Master Barang - PUTU MAHMUD</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f5f9;
+            color: #263445;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: #17365d;
+            color: white;
+            padding: 20px 40px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+        }
+
+        .header h2 {
+            font-size: 22px;
+            letter-spacing: 1px;
+        }
+
+        .header p {
+            font-size: 12px;
+            margin-top: 4px;
+            color: #cbd8e8;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 45px auto;
+            padding: 0 20px;
+        }
+
+        .page-title {
+            margin-bottom: 25px;
+        }
+
+        .page-title h1 {
+            font-size: 25px;
+            color: #17365d;
+            margin-bottom: 7px;
+        }
+
+        .page-title p {
+            color: #788493;
+            font-size: 14px;
+        }
+
+        .form-card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.06);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #34445a;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 13px;
+            border: 1px solid #d9e0e8;
+            border-radius: 7px;
+            font-size: 14px;
+            color: #263445;
+            outline: none;
+            background: white;
+            transition: 0.2s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #2874bd;
+            box-shadow: 0 0 0 3px rgba(40,116,189,0.10);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 90px;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 30px;
+            padding-top: 22px;
+            border-top: 1px solid #edf0f4;
+        }
+
+        .btn {
+            padding: 11px 22px;
+            border: none;
+            border-radius: 7px;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-cancel {
+            background: #edf0f4;
+            color: #526174;
+        }
+
+        .btn-cancel:hover {
+            background: #dfe5ec;
+        }
+
+        .btn-save {
+            background: #173f70;
+            color: white;
+        }
+
+        .btn-save:hover {
+            background: #22578f;
+        }
+
+        .message {
+            padding: 12px 15px;
+            margin-bottom: 20px;
+            border-radius: 7px;
+            font-size: 13px;
+        }
+
+        .message.error {
+            background: #fff0f0;
+            color: #b42318;
+            border: 1px solid #f5c2c0;
+        }
+
+        .message.success {
+            background: #eaf8ef;
+            color: #18743a;
+            border: 1px solid #b8e3c5;
+        }
+
+        @media (max-width: 600px) {
+            .header {
+                padding: 18px 20px;
+            }
+
+            .container {
+                margin: 25px auto;
+            }
+
+            .form-card {
+                padding: 20px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-group.full {
+                grid-column: auto;
+            }
+
+            .form-actions {
+                flex-direction: column-reverse;
+            }
+
+            .btn {
+                text-align: center;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="header">
+        <h2>PUTU MAHMUD</h2>
+        <p>Sistem Informasi Toko Grosir</p>
+    </header>
+
+    <main class="container">
+
+        <div class="page-title">
+            <h1>
+                {% if mode == "edit" %}
+                    Edit Master Barang
+                {% else %}
+                    Tambah Master Barang
+                {% endif %}
+            </h1>
+
+            <p>
+                {% if mode == "edit" %}
+                    Perbarui informasi barang yang sudah terdaftar.
+                {% else %}
+                    Masukkan informasi barang baru ke dalam data master.
+                {% endif %}
+            </p>
+        </div>
+
+        <section class="form-card">
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="message {{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endwith %}
+
+            <form method="POST"
+                  action="{% if mode == 'edit' %}{{ url_for('edit_master_barang', kode_lama=kode_lama) }}{% else %}{{ url_for('tambah_master_barang') }}{% endif %}">
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="kodeBarang">Kode Barang</label>
+                        <input
+                            type="text"
+                            id="kodeBarang"
+                            name="kodeBarang"
+                            value="{{ data.get('kodeBarang', '') }}"
+                            placeholder="Masukkan kode barang"
+                            required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="merekBarang">Merek Barang</label>
+                        <input
+                            type="text"
+                            id="merekBarang"
+                            name="merekBarang"
+                            value="{{ data.get('merekBarang', '') }}"
+                            placeholder="Contoh: MIKI"
+                            required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="pembuat">Pembuat</label>
+                        <input
+                            type="text"
+                            id="pembuat"
+                            name="pembuat"
+                            value="{{ data.get('pembuat', '') }}"
+                            placeholder="Contoh: Sinarmas"
+                            required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="ukuran">Ukuran</label>
+                        <input
+                            type="text"
+                            id="ukuran"
+                            name="ukuran"
+                            value="{{ data.get('ukuran', '') }}"
+                            placeholder="Contoh: 1 L"
+                            required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="qtyPerBox">Qty Per Box</label>
+                        <input
+                            type="number"
+                            id="qtyPerBox"
+                            name="qtyPerBox"
+                            value="{{ data.get('qtyPerBox', '') }}"
+                            placeholder="Masukkan jumlah"
+                            min="0">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="satuan">Satuan</label>
+                        <select id="satuan" name="satuan" required>
+                            <option value="">-- Pilih Satuan --</option>
+
+                            {% for satuan in ['BOX', 'DUS', 'PCS', 'KRAT', 'Karung', 'Karton'] %}
+                                <option value="{{ satuan }}"
+                                    {% if data.get('satuan', '') == satuan %}selected{% endif %}>
+                                    {{ satuan }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="keterangan">Keterangan</label>
+                        <textarea
+                            id="keterangan"
+                            name="keterangan"
+                            placeholder="Tambahkan keterangan barang jika diperlukan">{{ data.get('keterangan', '') }}</textarea>
+                    </div>
+
+                </div>
+
+                <div class="form-actions">
+                    <a href="{{ url_for('halaman_master_barang') }}"
+                       class="btn btn-cancel">
+                        Batal
+                    </a>
+
+                    <button type="submit" class="btn btn-save">
+                        {% if mode == "edit" %}
+                            Simpan Perubahan
+                        {% else %}
+                            Simpan Barang
+                        {% endif %}
+                    </button>
+                </div>
+
+            </form>
+        </section>
+    </main>
+
+</body>
+</html>
