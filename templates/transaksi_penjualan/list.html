@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transaksi Penjualan</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            margin: 0;
+            padding: 25px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            gap: 15px;
+        }
+
+        .page-header h2 {
+            margin: 0;
+            font-size: 24px;
+        }
+
+        .page-header a {
+            text-decoration: none;
+            color: #2563eb;
+            font-weight: bold;
+        }
+
+        .page-header a:hover {
+            text-decoration: underline;
+        }
+
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 950px;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 11px 10px;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        th {
+            background-color: #e9eef5;
+            color: #333;
+            font-weight: bold;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+
+        tbody tr:hover {
+            background-color: #eef4ff;
+        }
+
+        .kosong {
+            text-align: center;
+            padding: 25px;
+            color: #777;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                padding: 15px;
+            }
+
+            .page-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .page-header h2 {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="page-header">
+            <h2>Transaksi Penjualan</h2>
+            <a href="{{ url_for('beranda') }}">Kembali ke Beranda</a>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Kode Barang</th>
+                        <th>Merek</th>
+                        <th>Pembuat</th>
+                        <th>Ukuran</th>
+                        <th>Satuan</th>
+                        <th>Tanggal</th>
+                        <th>Jumlah</th>
+                        <th>Harga Satuan</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for row in data %}
+                    <tr>
+                        <td>{{ row.kodeBarang }}</td>
+                        <td>{{ row.merekBarang }}</td>
+                        <td>{{ row.pembuat }}</td>
+                        <td>{{ row.ukuran }}</td>
+                        <td>{{ row.satuan }}</td>
+                        <td>
+                            {{ row.Tanggal.strftime('%d %b %Y') if row.Tanggal else '-' }}
+                        </td>
+                        <td>{{ row.Jumlah }}</td>
+                        <td>{{ "{:,.0f}".format(row.HargaSatuan or 0) }}</td>
+                        <td>{{ "{:,.0f}".format(row.Total or 0) }}</td>
+                    </tr>
+
+                    {% else %}
+                    <tr>
+                        <td colspan="9" class="kosong">
+                            Belum ada data transaksi penjualan.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Input Penjualan</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        h2 {
+            margin-top: 0;
+        }
+
+        .ringkasan {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .panel {
+            border: 1px solid #ccc;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .panel label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 7px;
+        }
+
+        input {
+            box-sizing: border-box;
+            padding: 9px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            width: 100%;
+        }
+
+        .angka-besar {
+            font-size: 23px;
+            font-weight: bold;
+        }
+
+        .kembali {
+            background: #91c47f;
+        }
+
+        .tabel-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 950px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            border: 1px solid #aaa;
+            padding: 7px;
+            text-align: center;
+        }
+
+        th {
+            background: #f0f0f0;
+        }
+
+        td input[readonly] {
+            background: #e0e0e0;
+        }
+
+        .total-baris {
+            background: #e0e0e0;
+            font-weight: bold;
+        }
+
+        .aksi {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        button {
+            border: none;
+            padding: 14px 25px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .btn-simpan {
+            background: #cfe5f5;
+        }
+
+        .btn-bersihkan {
+            background: #e5e7eb;
+        }
+
+        .pesan {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 10px;
+            }
+
+            .ringkasan {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <h2>Input Penjualan</h2>
+
+    <div class="panel" style="margin-bottom: 15px;">
+        <label>Hari Tanggal</label>
+        <div class="angka-besar">{{ hari_tanggal }}</div>
+    </div>
+
+    <div class="ringkasan">
+        <div class="panel">
+            <label>Total Belanja</label>
+            <div id="totalBelanja" class="angka-besar">0</div>
+        </div>
+
+        <div class="panel kembali">
+            <label>Kembali</label>
+            <div id="kembali" class="angka-besar">0</div>
+        </div>
+
+        <div class="panel">
+            <label>Uang Cash</label>
+            <input
+                type="number"
+                id="uangCash"
+                min="0"
+                step="1"
+                placeholder="Masukkan uang cash"
+            >
+        </div>
+    </div>
+
+    <div class="tabel-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Kode Barang / Barcode</th>
+                    <th>Merek</th>
+                    <th>Pembuat</th>
+                    <th>Ukuran</th>
+                    <th>Satuan</th>
+                    <th>Jumlah</th>
+                    <th>Harga Satuan</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for i in range(10) %}
+                <tr class="baris">
+                    <td>
+                        <input
+                            type="text"
+                            class="kode"
+                            autocomplete="off"
+                            placeholder="Scan barcode"
+                        >
+                    </td>
+
+                    <td>
+                        <input type="text" class="merek" readonly>
+                    </td>
+
+                    <td>
+                        <input type="text" class="pembuat" readonly>
+                    </td>
+
+                    <td>
+                        <input type="text" class="ukuran" readonly>
+                    </td>
+
+                    <td>
+                        <input type="text" class="satuan" readonly>
+                    </td>
+
+                    <td>
+                        <input
+                            type="number"
+                            class="jumlah"
+                            min="1"
+                            step="1"
+                            disabled
+                        >
+                    </td>
+
+                    <td>
+                        <input type="number" class="harga" readonly>
+                    </td>
+
+                    <td class="total-baris">
+                        <span class="total">0</span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="aksi">
+        <button type="button" class="btn-bersihkan" onclick="bersihkanLayar()">
+            Bersihkan Layar
+        </button>
+
+        <button type="button" class="btn-simpan" onclick="simpanTransaksi()">
+            Simpan
+        </button>
+    </div>
+
+    <div id="pesan" class="pesan"></div>
+
+    <p>
+        <a href="{{ url_for('list_transaksi_penjualan') }}">
+            Lihat Riwayat Transaksi Penjualan
+        </a>
+        |
+        <a href="{{ url_for('beranda') }}">Kembali ke Beranda</a>
+    </p>
+
+</div>
+
+<script>
+    const barisSemua = document.querySelectorAll(".baris");
+
+    function angka(nilai) {
+        return Number(nilai || 0);
+    }
+
+    function formatRupiah(nilai) {
+        return angka(nilai).toLocaleString("id-ID");
+    }
+
+    function pesan(teks, error = false) {
+        const el = document.getElementById("pesan");
+        el.textContent = teks;
+        el.style.color = error ? "red" : "green";
+    }
+
+    function kosongkanDataBarang(row) {
+        row.querySelector(".merek").value = "";
+        row.querySelector(".pembuat").value = "";
+        row.querySelector(".ukuran").value = "";
+        row.querySelector(".satuan").value = "";
+        row.querySelector(".harga").value = "";
+        row.querySelector(".jumlah").value = "";
+        row.querySelector(".jumlah").disabled = true;
+        row.querySelector(".total").textContent = "0";
+    }
+
+    async function cariBarang(row) {
+        const kode = row.querySelector(".kode").value.trim();
+
+        if (!kode) {
+            kosongkanDataBarang(row);
+            hitungTotal();
+            return;
+        }
+
+        try {
+            const response = await fetch(
+                `/api/barang-penjualan/${encodeURIComponent(kode)}`
+            );
+
+            const hasil = await response.json();
+
+            if (!response.ok) {
+                kosongkanDataBarang(row);
+                pesan(hasil.error || "Barang tidak ditemukan.", true);
+                hitungTotal();
+                return;
+            }
+
+            row.querySelector(".merek").value = hasil.merekBarang;
+            row.querySelector(".pembuat").value = hasil.pembuat;
+            row.querySelector(".ukuran").value = hasil.ukuran;
+            row.querySelector(".satuan").value = hasil.satuan;
+            row.querySelector(".harga").value = hasil.HargaSatuan;
+            row.querySelector(".jumlah").disabled = false;
+            row.querySelector(".jumlah").focus();
+
+            pesan("");
+            hitungTotal();
+
+        } catch (error) {
+            pesan("Gagal mengambil data barang.", true);
+        }
+    }
+
+    barisSemua.forEach(row => {
+        const kode = row.querySelector(".kode");
+        const jumlah = row.querySelector(".jumlah");
+
+        let timer;
+
+        kode.addEventListener("input", () => {
+            clearTimeout(timer);
+            kosongkanDataBarang(row);
+
+            if (kode.value.trim().length >= 6) {
+                timer = setTimeout(() => cariBarang(row), 350);
+            }
+
+            hitungTotal();
+        });
+
+        kode.addEventListener("keydown", event => {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                clearTimeout(timer);
+                cariBarang(row);
+            }
+        });
+
+        jumlah.addEventListener("input", hitungTotal);
+    });
+
+    document.getElementById("uangCash")
+        .addEventListener("input", hitungTotal);
+
+    function hitungTotal() {
+        let totalBelanja = 0;
+
+        barisSemua.forEach(row => {
+            const jumlah = angka(row.querySelector(".jumlah").value);
+            const harga = angka(row.querySelector(".harga").value);
+
+            const total = jumlah * harga;
+
+            row.querySelector(".total").textContent =
+                formatRupiah(total);
+
+            totalBelanja += total;
+        });
+
+        const cash = angka(
+            document.getElementById("uangCash").value
+        );
+
+        document.getElementById("totalBelanja").textContent =
+            formatRupiah(totalBelanja);
+
+        document.getElementById("kembali").textContent =
+            formatRupiah(Math.max(0, cash - totalBelanja));
+    }
+
+    function bersihkanLayar() {
+        if (!confirm("Bersihkan semua input penjualan?")) return;
+
+        barisSemua.forEach(row => {
+            row.querySelector(".kode").value = "";
+            kosongkanDataBarang(row);
+        });
+
+        document.getElementById("uangCash").value = "";
+        document.getElementById("pesan").textContent = "";
+
+        hitungTotal();
+        barisSemua[0].querySelector(".kode").focus();
+    }
+
+    async function simpanTransaksi() {
+        const items = [];
+
+        barisSemua.forEach(row => {
+            const kode = row.querySelector(".kode").value.trim();
+            const jumlah = angka(row.querySelector(".jumlah").value);
+
+            if (kode && jumlah > 0) {
+                items.push({
+                    kodeBarang: kode,
+                    jumlah: jumlah
+                });
+            }
+        });
+
+        const uangCash = angka(
+            document.getElementById("uangCash").value
+        );
+
+        if (items.length === 0) {
+            pesan("Masukkan minimal satu barang.", true);
+            return;
+        }
+
+        const total = items.reduce((sum, item) => {
+            const row = [...barisSemua].find(r =>
+                r.querySelector(".kode").value.trim() === item.kodeBarang
+            );
+
+            return sum + (
+                item.jumlah * angka(row.querySelector(".harga").value)
+            );
+        }, 0);
+
+        if (uangCash < total) {
+            pesan("Uang cash belum mencukupi.", true);
+            return;
+        }
+
+        if (!confirm("Selesaikan dan simpan transaksi ini?")) return;
+
+        try {
+            const response = await fetch(
+                "{{ url_for('simpan_input_penjualan') }}",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        items: items,
+                        uangCash: uangCash
+                    })
+                }
+            );
+
+            const hasil = await response.json();
+
+            if (!response.ok) {
+                pesan(hasil.error || "Transaksi gagal disimpan.", true);
+                return;
+            }
+
+            alert(
+                "Transaksi berhasil disimpan.\n" +
+                "Nomor transaksi: " + hasil.id + "\n" +
+                "Total: Rp" + formatRupiah(hasil.totalBelanja) + "\n" +
+                "Kembali: Rp" + formatRupiah(hasil.kembali)
+            );
+
+            bersihkanSetelahSimpan();
+
+        } catch (error) {
+            pesan("Terjadi kesalahan saat menyimpan transaksi.", true);
+        }
+    }
+
+    function bersihkanSetelahSimpan() {
+        barisSemua.forEach(row => {
+            row.querySelector(".kode").value = "";
+            kosongkanDataBarang(row);
+        });
+
+        document.getElementById("uangCash").value = "";
+        document.getElementById("pesan").textContent = "";
+
+        hitungTotal();
+        barisSemua[0].querySelector(".kode").focus();
+    }
+
+    hitungTotal();
+</script>
+
+</body>
+</html>

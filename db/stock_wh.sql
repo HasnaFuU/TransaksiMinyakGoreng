@@ -1,4 +1,3 @@
-
 CREATE TABLE IF NOT EXISTS stock_wh (
     "kodeBarang" VARCHAR(20) NOT NULL,
     "Tanggal" TIMESTAMP NOT NULL DEFAULT NOW(),

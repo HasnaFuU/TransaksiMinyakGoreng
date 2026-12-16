@@ -1,4 +1,3 @@
-
 CREATE TABLE IF NOT EXISTS master_harga (
     "kodeBarang" VARCHAR(20) PRIMARY KEY,
     "HargaMvAvg" NUMERIC(18,2) NOT NULL DEFAULT 0,

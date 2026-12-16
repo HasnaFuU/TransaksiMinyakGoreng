@@ -1,6 +1,8 @@
 from flask import Flask, render_template, request, redirect, url_for, flash, jsonify
 from datetime import datetime
 
+from input_penjualan import input_penjualan as ip
+from transaksi_penjualan import transaksi_penjualan as tj
 from master_harga import master_harga as mh
 from moving_average import moving_average as ma
 from rekonsiliasi import rekonsiliasi as rk
@@ -538,6 +540,58 @@ def form_master_harga(kode=None):
         item=item,
         barang_list=barang_list
     )
+
+#TRANSAKSI PENJUALAN
+@app.route("/transaksi-penjualan")
+def list_transaksi_penjualan():
+    data = tj.daftar()
+
+    return render_template(
+        "transaksi_penjualan/list.html",
+        data=data
+    )
+
+#INPUT PENJUALAN
+@app.route("/input-penjualan")
+def halaman_input_penjualan():
+    hari_tanggal = datetime.now().strftime("%d %b %Y")
+
+    return render_template(
+        "input_penjualan/form.html",
+        hari_tanggal=hari_tanggal
+    )
+
+
+@app.route("/api/barang-penjualan/<path:kode>")
+def api_barang_penjualan(kode):
+    try:
+        barang = ip.cari_barang(kode)
+
+        if not barang:
+            return jsonify({
+                "error": "Barcode tidak ditemukan di Master Barang."
+            }), 404
+
+        return jsonify(barang)
+
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+@app.route("/input-penjualan/simpan", methods=["POST"])
+def simpan_input_penjualan():
+    try:
+        data = request.get_json(silent=True) or {}
+
+        hasil = ip.simpan_transaksi(data)
+
+        return jsonify({
+            "pesan": "Transaksi berhasil disimpan.",
+            **hasil
+        })
+
+    except Exception as e:
+        return jsonify({"error": str(e)}), 400
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=False)
