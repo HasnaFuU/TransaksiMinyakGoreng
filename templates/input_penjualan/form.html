@@ -6,59 +6,146 @@
     <title>Input Penjualan</title>
 
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
-            font-family: Arial, sans-serif;
+            font-family: Arial, "Segoe UI", sans-serif;
             background: #f4f6f9;
+            color: #263238;
             margin: 0;
-            padding: 25px;
+            padding: 30px;
         }
 
         .container {
             max-width: 1400px;
             margin: auto;
-            background: white;
-            padding: 25px;
-            border-radius: 10px;
         }
 
-        h2 {
-            margin-top: 0;
+        .header {
+            background: white;
+            padding: 25px 30px;
+            border-radius: 12px;
+            border-left: 5px solid #2563eb;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .header h2 {
+            margin: 0;
+            font-size: 24px;
+            color: #263238;
+        }
+
+        .header p {
+            margin: 7px 0 0;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .btn-kembali {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: #e8edf3;
+            color: #334155;
+            text-decoration: none;
+            border-radius: 7px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .btn-kembali:hover {
+            background: #dce3eb;
+        }
+
+        .tanggal-panel {
+            background: white;
+            border: 1px solid #e5eaf0;
+            border-radius: 12px;
+            padding: 20px 24px;
+            margin-bottom: 20px;
+        }
+
+        .tanggal-panel label,
+        .panel label {
+            display: block;
+            font-weight: bold;
+            font-size: 14px;
+            color: #475569;
+            margin-bottom: 10px;
+        }
+
+        .angka-besar {
+            font-size: 25px;
+            font-weight: bold;
+            color: #1e293b;
         }
 
         .ringkasan {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
             margin-bottom: 25px;
         }
 
         .panel {
-            border: 1px solid #ccc;
-            padding: 15px;
-            border-radius: 8px;
+            background: white;
+            border: 1px solid #e5eaf0;
+            padding: 22px;
+            border-radius: 12px;
         }
 
-        .panel label {
-            display: block;
-            font-weight: bold;
-            margin-bottom: 7px;
+        .panel.kembali {
+            background: #eff6ff;
+            border-color: #bfdbfe;
+        }
+
+        .panel.kembali .angka-besar {
+            color: #2563eb;
         }
 
         input {
             box-sizing: border-box;
-            padding: 9px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
+            padding: 10px 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
             width: 100%;
+            font-size: 14px;
+            color: #263238;
+            background: white;
+            outline: none;
         }
 
-        .angka-besar {
-            font-size: 23px;
-            font-weight: bold;
+        input:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.10);
         }
 
-        .kembali {
-            background: #91c47f;
+        input[readonly],
+        input:disabled {
+            background: #f1f5f9;
+            color: #64748b;
+            cursor: not-allowed;
+        }
+
+        .tabel-card {
+            background: white;
+            border: 1px solid #e5eaf0;
+            border-radius: 12px;
+            padding: 22px;
+        }
+
+        .judul-tabel {
+            margin: 0 0 18px;
+            font-size: 17px;
+            color: #263238;
         }
 
         .tabel-wrapper {
@@ -72,59 +159,112 @@
         }
 
         th, td {
-            border: 1px solid #aaa;
-            padding: 7px;
+            border: 1px solid #e2e8f0;
+            padding: 9px;
             text-align: center;
         }
 
         th {
-            background: #f0f0f0;
+            background: #f8fafc;
+            color: #475569;
+            font-size: 13px;
+            font-weight: bold;
+            white-space: nowrap;
         }
 
-        td input[readonly] {
-            background: #e0e0e0;
+        td {
+            background: white;
+        }
+
+        td input {
+            min-width: 85px;
         }
 
         .total-baris {
-            background: #e0e0e0;
+            background: #f8fafc;
             font-weight: bold;
+            color: #1e293b;
         }
 
         .aksi {
             display: flex;
             justify-content: flex-end;
             gap: 12px;
-            margin-top: 20px;
+            margin-top: 22px;
+            flex-wrap: wrap;
         }
 
         button {
             border: none;
-            padding: 14px 25px;
+            padding: 12px 22px;
             border-radius: 7px;
             cursor: pointer;
-            font-size: 15px;
+            font-size: 14px;
+            font-weight: bold;
+            transition: 0.2s;
         }
 
         .btn-simpan {
-            background: #cfe5f5;
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-simpan:hover {
+            background: #1d4ed8;
         }
 
         .btn-bersihkan {
-            background: #e5e7eb;
+            background: #e8edf3;
+            color: #334155;
+        }
+
+        .btn-bersihkan:hover {
+            background: #dce3eb;
         }
 
         .pesan {
             margin-top: 15px;
             font-weight: bold;
+            font-size: 14px;
         }
 
-        @media (max-width: 700px) {
+        .footer-link {
+            margin-top: 22px;
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .footer-link a {
+            color: #2563eb;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .footer-link a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 800px) {
             body {
-                padding: 10px;
+                padding: 15px;
             }
 
             .ringkasan {
                 grid-template-columns: 1fr;
+            }
+
+            .header {
+                padding: 20px;
+            }
+
+            .header h2 {
+                font-size: 21px;
+            }
+
+            .tabel-card {
+                padding: 15px;
             }
         }
     </style>
@@ -133,9 +273,18 @@
 <body>
 <div class="container">
 
-    <h2>Input Penjualan</h2>
+    <div class="header">
+        <div>
+            <h2>Input Penjualan</h2>
+            <p>Masukkan barang yang dibeli pelanggan melalui barcode.</p>
+        </div>
 
-    <div class="panel" style="margin-bottom: 15px;">
+        <a href="{{ url_for('beranda') }}" class="btn-kembali">
+            <span>⌂</span> Halaman Utama
+        </a>
+    </div>
+
+    <div class="tanggal-panel">
         <label>Hari Tanggal</label>
         <div class="angka-besar">{{ hari_tanggal }}</div>
     </div>
@@ -163,91 +312,93 @@
         </div>
     </div>
 
-    <div class="tabel-wrapper">
-        <table>
-            <thead>
-                <tr>
-                    <th>Kode Barang / Barcode</th>
-                    <th>Merek</th>
-                    <th>Pembuat</th>
-                    <th>Ukuran</th>
-                    <th>Satuan</th>
-                    <th>Jumlah</th>
-                    <th>Harga Satuan</th>
-                    <th>Total</th>
-                </tr>
-            </thead>
+    <div class="tabel-card">
+        <h3 class="judul-tabel">Daftar Barang Penjualan</h3>
 
-            <tbody>
-                {% for i in range(10) %}
-                <tr class="baris">
-                    <td>
-                        <input
-                            type="text"
-                            class="kode"
-                            autocomplete="off"
-                            placeholder="Scan barcode"
-                        >
-                    </td>
+        <div class="tabel-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Kode Barang / Barcode</th>
+                        <th>Merek</th>
+                        <th>Pembuat</th>
+                        <th>Ukuran</th>
+                        <th>Satuan</th>
+                        <th>Jumlah</th>
+                        <th>Harga Satuan</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
 
-                    <td>
-                        <input type="text" class="merek" readonly>
-                    </td>
+                <tbody>
+                    {% for i in range(10) %}
+                    <tr class="baris">
+                        <td>
+                            <input
+                                type="text"
+                                class="kode"
+                                autocomplete="off"
+                                placeholder="Scan barcode"
+                            >
+                        </td>
 
-                    <td>
-                        <input type="text" class="pembuat" readonly>
-                    </td>
+                        <td>
+                            <input type="text" class="merek" readonly>
+                        </td>
 
-                    <td>
-                        <input type="text" class="ukuran" readonly>
-                    </td>
+                        <td>
+                            <input type="text" class="pembuat" readonly>
+                        </td>
 
-                    <td>
-                        <input type="text" class="satuan" readonly>
-                    </td>
+                        <td>
+                            <input type="text" class="ukuran" readonly>
+                        </td>
 
-                    <td>
-                        <input
-                            type="number"
-                            class="jumlah"
-                            min="1"
-                            step="1"
-                            disabled
-                        >
-                    </td>
+                        <td>
+                            <input type="text" class="satuan" readonly>
+                        </td>
 
-                    <td>
-                        <input type="number" class="harga" readonly>
-                    </td>
+                        <td>
+                            <input
+                                type="number"
+                                class="jumlah"
+                                min="1"
+                                step="1"
+                                disabled
+                            >
+                        </td>
 
-                    <td class="total-baris">
-                        <span class="total">0</span>
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+                        <td>
+                            <input type="number" class="harga" readonly>
+                        </td>
+
+                        <td class="total-baris">
+                            <span class="total">0</span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="aksi">
+            <button type="button" class="btn-bersihkan" onclick="bersihkanLayar()">
+                Bersihkan Layar
+            </button>
+
+            <button type="button" class="btn-simpan" onclick="simpanTransaksi()">
+                Simpan Transaksi
+            </button>
+        </div>
+
+        <div id="pesan" class="pesan"></div>
     </div>
 
-    <div class="aksi">
-        <button type="button" class="btn-bersihkan" onclick="bersihkanLayar()">
-            Bersihkan Layar
-        </button>
-
-        <button type="button" class="btn-simpan" onclick="simpanTransaksi()">
-            Simpan
-        </button>
-    </div>
-
-    <div id="pesan" class="pesan"></div>
-
-    <p>
+    <div class="footer-link">
         <a href="{{ url_for('list_transaksi_penjualan') }}">
-            Lihat Riwayat Transaksi Penjualan
+            Lihat Riwayat Transaksi Penjualan →
         </a>
-        |
-        <a href="{{ url_for('beranda') }}">Kembali ke Beranda</a>
-    </p>
+    </div>
 
 </div>
 

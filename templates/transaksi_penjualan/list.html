@@ -7,104 +7,135 @@
 
     <style>
         * {
+            margin: 0;
+            padding: 0;
             box-sizing: border-box;
         }
 
         body {
             font-family: Arial, sans-serif;
-            background-color: #f4f6f9;
-            margin: 0;
-            padding: 25px;
-            color: #333;
+            background: #f4f6f9;
+            color: #263238;
         }
 
         .container {
-            max-width: 1400px;
+            max-width: 1200px;
             margin: auto;
-            background: white;
-            padding: 25px;
-            border-radius: 10px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            padding: 30px;
         }
 
         .page-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 25px;
+            flex-wrap: wrap;
             gap: 15px;
+            background: #ffffff;
+            padding: 25px 30px;
+            border-radius: 12px;
+            border-left: 5px solid #2563eb;
+            margin-bottom: 25px;
         }
 
         .page-header h2 {
-            margin: 0;
             font-size: 24px;
+            color: #263238;
         }
 
         .page-header a {
+            display: inline-block;
+            padding: 10px 16px;
+            background: #ffffff;
+            color: #475569;
+            border: 1px solid #dce3ec;
+            border-radius: 8px;
             text-decoration: none;
-            color: #2563eb;
-            font-weight: bold;
+            font-size: 13px;
+            font-weight: 600;
+            transition: 0.2s;
         }
 
         .page-header a:hover {
-            text-decoration: underline;
+            background: #e8edf3;
         }
 
         .table-container {
             width: 100%;
             overflow-x: auto;
+            background: #ffffff;
+            padding: 22px;
+            border-radius: 12px;
+            border: 1px solid #e5eaf0;
         }
 
         table {
             width: 100%;
-            min-width: 950px;
+            min-width: 1050px;
             border-collapse: collapse;
-            background: white;
+            background: #ffffff;
+            font-size: 13px;
         }
 
         th, td {
-            border: 1px solid #ddd;
-            padding: 11px 10px;
+            padding: 13px 12px;
             text-align: center;
             white-space: nowrap;
+            border-bottom: 1px solid #e5eaf0;
         }
 
         th {
-            background-color: #e9eef5;
-            color: #333;
-            font-weight: bold;
+            background: #f8fafc;
+            color: #34445a;
+            font-weight: 600;
         }
 
         tbody tr:nth-child(even) {
-            background-color: #f8fafc;
+            background: #fafbfd;
         }
 
         tbody tr:hover {
-            background-color: #eef4ff;
+            background: #f1f5f9;
+        }
+
+        .btn-edit {
+            display: inline-block;
+            padding: 7px 13px;
+            background: #2563eb;
+            color: #ffffff;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .btn-edit:hover {
+            background: #1d4ed8;
         }
 
         .kosong {
             text-align: center;
-            padding: 25px;
-            color: #777;
+            padding: 30px;
+            color: #718096;
         }
 
         @media (max-width: 768px) {
-            body {
-                padding: 10px;
-            }
-
             .container {
-                padding: 15px;
+                padding: 18px;
             }
 
             .page-header {
+                padding: 20px;
                 align-items: flex-start;
                 flex-direction: column;
             }
 
             .page-header h2 {
                 font-size: 20px;
+            }
+
+            .table-container {
+                padding: 14px;
             }
         }
     </style>
@@ -132,6 +163,7 @@
                         <th>Jumlah</th>
                         <th>Harga Satuan</th>
                         <th>Total</th>
+                        <th>Aksi</th>
                     </tr>
                 </thead>
 
@@ -149,11 +181,17 @@
                         <td>{{ row.Jumlah }}</td>
                         <td>{{ "{:,.0f}".format(row.HargaSatuan or 0) }}</td>
                         <td>{{ "{:,.0f}".format(row.Total or 0) }}</td>
+                        <td>
+                            <a href="{{ url_for('edit_transaksi_penjualan', id=row.id) }}"
+                               class="btn-edit">
+                                Edit
+                            </a>
+                        </td>
                     </tr>
 
                     {% else %}
                     <tr>
-                        <td colspan="9" class="kosong">
+                        <td colspan="10" class="kosong">
                             Belum ada data transaksi penjualan.
                         </td>
                     </tr>

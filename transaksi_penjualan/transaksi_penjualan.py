@@ -1,3 +1,4 @@
+
 from config.database import get_connection
 
 
@@ -8,6 +9,7 @@ def daftar():
         with conn.cursor() as cur:
             cur.execute("""
                 SELECT
+                    d.id AS "id",
                     d."kodeBarang" AS "kodeBarang",
                     d."merekBarang" AS "merekBarang",
                     d."pembuat" AS "pembuat",

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Master Barang - Putu Mahmud</title>
+    <title>Master Barang - Toko Grosir Putu Mahmud</title>
 
     <style>
         * {
@@ -13,55 +13,109 @@
         }
 
         body {
-            font-family: "Segoe UI", Arial, sans-serif;
-            background: #F3F5F9;
-            color: #263445;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #263238;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 30px;
         }
 
         /* HEADER */
         .header {
-            height: 46px;
-            background: #172B4D;
+            background: #ffffff;
+            padding: 25px 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            border-left: 5px solid #2563eb;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 0 30px;
+            border-top: 1px solid #e5eaf0;
+            border-right: 1px solid #e5eaf0;
+            border-bottom: 1px solid #e5eaf0;
         }
 
-        .header .brand {
-            color: white;
-            font-size: 14px;
+        .brand {
+            font-size: 20px;
             font-weight: bold;
+            color: #263238;
         }
 
-        .header .page-name {
-            color: #B9C9DF;
-            font-size: 10px;
-        }
-
-        /* CONTAINER */
-        .container {
-            max-width: 1400px;
-            margin: auto;
-            padding: 0 30px;
+        .page-name {
+            font-size: 13px;
+            color: #718096;
         }
 
         /* JUDUL */
         .page-title {
-            text-align: center;
-            color: #172B4D;
-            font-size: 18px;
-            margin: 18px 0;
+            font-size: 23px;
+            margin-bottom: 8px;
+            color: #263238;
+        }
+
+        .page-description {
+            font-size: 14px;
+            color: #718096;
+            margin-bottom: 25px;
+        }
+
+        /* AREA TOMBOL */
+        .button-area {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            transition: 0.2s;
+            cursor: pointer;
+        }
+
+        .btn-back {
+            background: #ffffff;
+            color: #475569;
+            border: 1px solid #dce3ec;
+        }
+
+        .btn-back:hover {
+            border-color: #2563eb;
+            color: #2563eb;
+            background: #f8fafc;
+        }
+
+        .btn-add {
+            background: #2563eb;
+            color: #ffffff;
+            border: 1px solid #2563eb;
+        }
+
+        .btn-add:hover {
+            background: #1d4ed8;
         }
 
         /* TABEL */
         .table-card {
-            background: white;
-            border: 1px solid #E2E8F0;
-            border-radius: 5px;
-            padding: 12px;
+            background: #ffffff;
+            border: 1px solid #e5eaf0;
+            border-radius: 12px;
+            padding: 20px;
             overflow-x: auto;
-            min-height: 350px;
+            box-shadow: 0 2px 8px rgba(31, 45, 61, 0.04);
         }
 
         table {
@@ -71,81 +125,42 @@
         }
 
         thead {
-            background: #EAF0F7;
+            background: #f1f5f9;
         }
 
         th {
-            color: #34445A;
+            color: #334155;
             font-size: 13px;
             font-weight: bold;
-            padding: 12px 10px;
+            padding: 13px 12px;
             text-align: center;
         }
 
         td {
-            color: #263445;
+            color: #263238;
             font-size: 13px;
-            padding: 10px;
+            padding: 12px;
             text-align: center;
-            border-bottom: 1px solid #EDF0F4;
+            border-bottom: 1px solid #e8edf3;
         }
 
         tbody tr:hover {
-            background: #F5F8FC;
-        }
-
-        /* TOMBOL */
-        .button-area {
-            display: flex;
-            justify-content: center;
-            gap: 15px;
-            margin: 18px 0;
-        }
-
-        .btn {
-            display: inline-block;
-            min-width: 130px;
-            padding: 10px 18px;
-            text-align: center;
-            text-decoration: none;
-            border: none;
-            border-radius: 5px;
-            font-family: inherit;
-            font-size: 13px;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-
-        .btn-back {
-            background: #FFFFFF;
-            color: #475569;
-            border: 1px solid #DCE3EC;
-        }
-
-        .btn-back:hover {
-            background: #E8EDF3;
-        }
-
-        .btn-add {
-            background: #2563EB;
-            color: white;
-            font-weight: bold;
-        }
-
-        .btn-add:hover {
-            background: #1D4ED8;
+            background: #f8fafc;
         }
 
         .btn-edit {
-            background: #EAF0F7;
-            color: #2563EB;
-            padding: 6px 12px;
-            min-width: auto;
+            background: #eff6ff;
+            color: #2563eb;
+            border: 1px solid #dbeafe;
+            padding: 7px 13px;
+            border-radius: 7px;
             font-size: 12px;
+            text-decoration: none;
+            font-weight: 600;
         }
 
         .btn-edit:hover {
-            background: #DCEBFF;
+            background: #dbeafe;
         }
 
         /* PESAN */
@@ -156,35 +171,50 @@
         }
 
         .alert {
-            background: #FEE2E2;
-            color: #991B1B;
-            padding: 12px;
-            border-radius: 5px;
-            margin-bottom: 12px;
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 18px;
             font-size: 13px;
+            border: 1px solid #fecaca;
         }
 
         /* RESPONSIVE */
         @media (max-width: 600px) {
-            .header {
-                padding: 0 15px;
-            }
-
             .container {
-                padding: 0 15px;
+                padding: 18px;
             }
 
-            .page-title {
+            .header {
+                padding: 18px;
+                margin-bottom: 22px;
+            }
+
+            .brand {
                 font-size: 17px;
             }
 
-            .button-area {
-                justify-content: stretch;
+            .page-name {
+                font-size: 11px;
             }
 
-            .button-area .btn {
-                flex: 1;
-                min-width: 0;
+            .page-title {
+                font-size: 20px;
+            }
+
+            .button-area {
+                justify-content: flex-end;
+                flex-wrap: wrap;
+            }
+
+            .btn {
+                font-size: 12px;
+                padding: 10px 12px;
+            }
+
+            .table-card {
+                padding: 12px;
             }
         }
     </style>
@@ -201,12 +231,30 @@
     <main class="container">
 
         <!-- JUDUL -->
-        <h2 class="page-title">MASTER BARANG</h2>
+        <h2 class="page-title">Master Barang</h2>
+        <p class="page-description">
+            Pengelolaan data barang yang tersedia di toko.
+        </p>
 
         <!-- PESAN ERROR -->
         {% if error %}
             <div class="alert">{{ error }}</div>
         {% endif %}
+
+        <!-- TOMBOL AKSI -->
+        <div class="button-area">
+
+            <a href="{{ url_for('beranda') }}" class="btn btn-back">
+                <span>⌂</span>
+                Kembali ke Dashboard
+            </a>
+
+            <a href="{{ url_for('tambah_master_barang') }}" class="btn btn-add">
+                <span>+</span>
+                Tambah Barang
+            </a>
+
+        </div>
 
         <!-- TABEL -->
         <section class="table-card">
@@ -237,7 +285,7 @@
                         <td>{{ row[6] }}</td>
                         <td>
                             <a href="/master-barang/edit/{{ row[0] }}"
-                               class="btn btn-edit">
+                               class="btn-edit">
                                 Edit
                             </a>
                         </td>
@@ -253,15 +301,6 @@
             </table>
 
         </section>
-
-        <!-- TOMBOL -->
-        <div class="button-area">
-            <a href="/" class="btn btn-back">Keluar</a>
-
-            <a href="/master-barang/tambah" class="btn btn-add">
-                + Tambah
-            </a>
-        </div>
 
     </main>
 

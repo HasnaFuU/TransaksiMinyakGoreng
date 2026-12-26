@@ -7,92 +7,109 @@
 
     <style>
         * {
+            margin: 0;
+            padding: 0;
             box-sizing: border-box;
-            font-family: "Segoe UI", sans-serif;
         }
 
         body {
-            margin: 0;
-            background: #F3F5F9;
-            color: #263445;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #263238;
         }
 
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 30px;
+        }
+
+        /* HEADER */
         header {
-            background: #172B4D;
-            color: white;
-            padding: 15px 30px;
+            background: #ffffff;
+            padding: 25px 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            border-left: 5px solid #2563eb;
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
 
         header strong {
-            font-size: 18px;
+            font-size: 24px;
+            color: #263238;
         }
 
         header span {
-            color: #B9C9DF;
+            color: #718096;
             font-size: 13px;
         }
 
-        .container {
-            padding: 28px;
-        }
-
+        /* JUDUL */
         .judul {
-            margin-bottom: 20px;
+            margin-bottom: 25px;
         }
 
         .judul h2 {
-            margin: 0 0 5px;
-            color: #172B4D;
+            font-size: 23px;
+            margin-bottom: 8px;
         }
 
         .judul p {
-            margin: 0;
             color: #718096;
             font-size: 14px;
         }
 
+        /* CARD */
         .card {
-            background: white;
-            border: 1px solid #E2E8F0;
-            border-radius: 10px;
-            overflow: hidden;
+            background: #ffffff;
+            padding: 25px 20px;
+            border-radius: 12px;
+            border: 1px solid #e5eaf0;
         }
 
         .card-header {
-            padding: 18px 20px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 1px solid #E8EDF3;
+            margin-bottom: 20px;
+            gap: 15px;
         }
 
         .card-header h3 {
-            margin: 0;
-            font-size: 16px;
+            font-size: 17px;
+            color: #263238;
         }
 
+        /* TOMBOL */
         .btn {
             display: inline-block;
+            min-width: 130px;
+            padding: 10px 18px;
+            text-align: center;
             text-decoration: none;
             border: none;
-            border-radius: 6px;
-            padding: 10px 16px;
-            cursor: pointer;
+            border-radius: 8px;
+            font-family: inherit;
             font-size: 13px;
-            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s ease;
         }
 
         .btn-primary {
-            background: #2563EB;
+            background: #2563eb;
             color: white;
+            font-weight: bold;
         }
 
+        .btn-primary:hover {
+            background: #1d4ed8;
+        }
+
+        /* TABEL */
         .table-wrap {
             overflow-x: auto;
-            padding: 15px;
         }
 
         table {
@@ -102,7 +119,7 @@
         }
 
         th {
-            background: #F8FAFC;
+            background: #f8fafc;
             color: #475569;
             font-size: 12px;
             text-transform: uppercase;
@@ -111,22 +128,27 @@
 
         th, td {
             padding: 13px 12px;
-            border-bottom: 1px solid #E8EDF3;
+            border-bottom: 1px solid #e8edf3;
             text-align: center;
             font-size: 13px;
         }
 
-        td:first-child, th:first-child {
+        td:first-child,
+        th:first-child {
             text-align: left;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
         }
 
         .stok {
             font-weight: 700;
-            color: #172B4D;
+            color: #263238;
         }
 
         .stok-akhir {
-            color: #15803D;
+            color: #15803d;
             font-weight: 700;
         }
 
@@ -137,28 +159,34 @@
         }
 
         .keterangan {
-            padding: 14px 20px;
+            padding: 15px 5px 0;
             color: #718096;
             font-size: 12px;
-            background: #FAFBFD;
+            background: #ffffff;
         }
 
+        /* PESAN */
         .flash {
             padding: 12px 16px;
             margin-bottom: 15px;
-            border-radius: 6px;
-            background: #FEF2F2;
-            color: #B91C1C;
+            border-radius: 8px;
+            background: #fef2f2;
+            color: #b91c1c;
             font-size: 13px;
         }
 
         @media (max-width: 650px) {
             .container {
-                padding: 16px;
+                padding: 18px;
             }
 
             header {
-                padding: 14px 18px;
+                padding: 20px;
+                margin-bottom: 25px;
+            }
+
+            header strong {
+                font-size: 20px;
             }
 
             .card-header {
@@ -166,18 +194,22 @@
                 gap: 12px;
                 flex-direction: column;
             }
+
+            .card-header .btn {
+                width: 100%;
+            }
         }
     </style>
 </head>
 
 <body>
 
-<header>
-    <strong>PUTU MAHMUD</strong>
-    <span>STOCK WAREHOUSE</span>
-</header>
-
 <main class="container">
+
+    <header>
+        <strong>PUTU MAHMUD</strong>
+        <span>STOCK WAREHOUSE</span>
+    </header>
 
     <div class="judul">
         <h2>Stock Warehouse</h2>

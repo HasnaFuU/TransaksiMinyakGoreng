@@ -4,138 +4,258 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Transaksi Pembelian - Putu Mahmud</title>
+
     <style>
-        * { box-sizing: border-box; }
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             margin: 0;
             font-family: "Segoe UI", Arial, sans-serif;
-            background: #f3f5f9;
-            color: #263445;
+            background: #f4f6f9;
+            color: #263238;
         }
-        .header {
-            height: 58px;
-            background: #172b4d;
-            color: white;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 30px;
+
+        .container {
+            max-width: 1400px;
+            margin: auto;
+            padding: 30px;
         }
-        .brand { font-size: 17px; font-weight: 700; }
-        .header-label { color: #b9c9df; font-size: 12px; }
-        .container { padding: 28px 30px; }
-        h1 { color: #172b4d; font-size: 24px; margin: 0 0 6px; }
-        .subtitle { color: #718096; margin: 0 0 22px; font-size: 14px; }
-        .card {
+
+        .page-header {
             background: white;
-            border: 1px solid #e2e8f0;
-            border-radius: 10px;
-            overflow: hidden;
+            padding: 25px 30px;
+            border-radius: 12px;
+            border: 1px solid #e5eaf0;
+            border-left: 5px solid #2563eb;
+            margin-bottom: 25px;
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
         }
-        .card-header {
+
+        .title-section h1 {
+            color: #263238;
+            font-size: 24px;
+            margin: 0 0 6px;
+        }
+
+        .subtitle {
+            color: #718096;
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .header-actions {
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            padding: 18px 20px;
-            gap: 12px;
+            gap: 10px;
+            flex-shrink: 0;
         }
-        .card-header h2 { font-size: 16px; margin: 0; }
+
         .button {
-            display: inline-block;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
             border: 0;
-            border-radius: 6px;
+            border-radius: 7px;
             padding: 10px 15px;
             text-decoration: none;
             font-size: 13px;
             font-weight: 600;
             cursor: pointer;
+            white-space: nowrap;
         }
-        .primary { background: #2563eb; color: white; }
-        .secondary { background: #edf2f7; color: #475569; }
-        .table-wrap { overflow-x: auto; }
+
+        .primary {
+            background: #2563eb;
+            color: white;
+        }
+
+        .primary:hover {
+            background: #1d4ed8;
+        }
+
+        .secondary {
+            background: #e8edf3;
+            color: #475569;
+        }
+
+        .secondary:hover {
+            background: #dce4ee;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #e5eaf0;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 22px;
+            gap: 12px;
+        }
+
+        .card-header h2 {
+            font-size: 17px;
+            margin: 0;
+            color: #263238;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
         table {
             border-collapse: collapse;
             width: 100%;
             min-width: 1250px;
             font-size: 12px;
         }
+
         th {
-            background: #eaf0f7;
-            color: #34445a;
+            background: #f8fafc;
+            color: #475569;
             text-align: left;
+            padding: 14px 12px;
+            white-space: nowrap;
+            border-top: 1px solid #e5eaf0;
+            border-bottom: 1px solid #e5eaf0;
+        }
+
+        td {
+            border-bottom: 1px solid #edf0f4;
             padding: 13px 12px;
             white-space: nowrap;
         }
-        td {
-            border-bottom: 1px solid #edf0f4;
-            padding: 12px;
-            white-space: nowrap;
+
+        tbody tr:hover {
+            background: #f8fafc;
         }
-        tbody tr:hover { background: #f8fafc; }
+
         .action {
             color: #2563eb;
             text-decoration: none;
             font-weight: 600;
         }
+
+        .action:hover {
+            text-decoration: underline;
+        }
+
         .status {
             display: inline-block;
-            padding: 4px 8px;
+            padding: 5px 9px;
             border-radius: 20px;
-            background: #eef2ff;
-            color: #4338ca;
+            background: #eff6ff;
+            color: #1d4ed8;
             font-size: 11px;
         }
+
         .pagination {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 16px 20px;
+            padding: 18px 22px;
             color: #64748b;
             font-size: 13px;
         }
+
         .pagination a {
             text-decoration: none;
             color: #2563eb;
             font-weight: 600;
             margin-left: 14px;
         }
+
+        .pagination a:hover {
+            text-decoration: underline;
+        }
+
         .message {
-            margin-bottom: 15px;
-            padding: 12px 15px;
-            border-radius: 6px;
+            margin-bottom: 18px;
+            padding: 13px 16px;
+            border-radius: 8px;
             background: #eff6ff;
             color: #1d4ed8;
             font-size: 13px;
         }
-        .empty { text-align: center; color: #94a3b8; padding: 35px; }
+
+        .empty {
+            text-align: center;
+            color: #94a3b8;
+            padding: 35px;
+        }
+
         @media (max-width: 700px) {
-            .header { padding: 0 16px; }
-            .container { padding: 20px 14px; }
-            .card-header { align-items: flex-start; flex-direction: column; }
-            .pagination { gap: 12px; flex-wrap: wrap; }
+            .container {
+                padding: 20px 14px;
+            }
+
+            .page-header {
+                align-items: flex-start;
+                flex-direction: column;
+                padding: 22px 20px;
+            }
+
+            .header-actions {
+                width: 100%;
+                flex-wrap: wrap;
+            }
+
+            .pagination {
+                gap: 12px;
+                flex-wrap: wrap;
+            }
         }
     </style>
 </head>
+
 <body>
 
-<header class="header">
-    <div class="brand">PUTU MAHMUD</div>
-    <div class="header-label">TRANSAKSI PEMBELIAN</div>
-</header>
-
 <main class="container">
-    <h1>Pembelian Barang</h1>
-    <p class="subtitle">Daftar seluruh transaksi pembelian barang.</p>
+
+    <header class="page-header">
+
+        <div class="title-section">
+            <h1>Pembelian Barang</h1>
+            <p class="subtitle">
+                Daftar seluruh transaksi pembelian barang.
+            </p>
+        </div>
+
+        <div class="header-actions">
+
+            <a href="{{ url_for('beranda') }}" class="button secondary">
+                <span>⌂</span>
+                Halaman Utama
+            </a>
+
+            <a href="{{ url_for('tambah_transaksi_pembelian') }}"
+               class="button primary">
+                + Tambah Pembelian
+            </a>
+
+        </div>
+
+    </header>
 
     {% if pesan %}
         <div class="message">{{ pesan }}</div>
     {% endif %}
 
     <section class="card">
+
         <div class="card-header">
             <h2>Data Pembelian</h2>
-            <a href="{{ url_for('tambah_transaksi_pembelian') }}"
-               class="button primary">+ Tambah Pembelian</a>
         </div>
 
         <div class="table-wrap">
@@ -157,6 +277,7 @@
                         <th>Aksi</th>
                     </tr>
                 </thead>
+
                 <tbody>
                     {% for row in data %}
                     <tr>
@@ -166,22 +287,35 @@
                         <td>{{ row[2] }}</td>
                         <td>{{ row[3] }}</td>
                         <td>{{ row[4] }}</td>
-                        <td>{{ "{:,.0f}".format(row[5]|float).replace(",", ".") }}</td>
+
+                        <td>
+                            {{ "{:,.0f}".format(row[5]|float).replace(",", ".") }}
+                        </td>
+
                         <td>{{ row[6] }}</td>
                         <td>{{ row[7] }}</td>
-                        <td><span class="status">{{ row[8] }}</span></td>
-                        <td><span class="status">{{ row[9] }}</span></td>
+
+                        <td>
+                            <span class="status">{{ row[8] }}</span>
+                        </td>
+
+                        <td>
+                            <span class="status">{{ row[9] }}</span>
+                        </td>
+
                         <td>{{ row[10] }}</td>
+
                         <td>
                             <a class="action"
-                                href="{{ url_for('edit_transaksi_pembelian', id_transaksi=row[11]) }}">
+                               href="{{ url_for('edit_transaksi_pembelian', id_transaksi=row[11]) }}">
                                 Edit
                             </a>
 
                             <form method="POST"
-                                action="{{ url_for('hapus_transaksi_pembelian', id_transaksi=row[11]) }}"
-                                style="display:inline"
-                                onsubmit="return confirm('Yakin ingin menghapus transaksi ini?')">
+                                  action="{{ url_for('hapus_transaksi_pembelian', id_transaksi=row[11]) }}"
+                                  style="display:inline"
+                                  onsubmit="return confirm('Yakin ingin menghapus transaksi ini?')">
+
                                 <button type="submit"
                                         style="border:0;background:none;color:#dc2626;cursor:pointer;font-weight:600;margin-left:8px">
                                     Hapus
@@ -189,9 +323,12 @@
                             </form>
                         </td>
                     </tr>
+
                     {% else %}
                     <tr>
-                        <td colspan="13" class="empty">Belum ada data transaksi pembelian.</td>
+                        <td colspan="13" class="empty">
+                            Belum ada data transaksi pembelian.
+                        </td>
                     </tr>
                     {% endfor %}
                 </tbody>
@@ -199,21 +336,27 @@
         </div>
 
         <div class="pagination">
+
             <span>Halaman {{ halaman }} dari {{ total_halaman }}</span>
+
             <div>
                 {% if halaman > 1 %}
-                    <a href="{{ url_for('halaman_transaksi_pembelian', halaman=halaman-1) }}">‹ Sebelumnya</a>
+                    <a href="{{ url_for('halaman_transaksi_pembelian', halaman=halaman-1) }}">
+                        ‹ Sebelumnya
+                    </a>
                 {% endif %}
+
                 {% if halaman < total_halaman %}
-                    <a href="{{ url_for('halaman_transaksi_pembelian', halaman=halaman+1) }}">Berikutnya ›</a>
+                    <a href="{{ url_for('halaman_transaksi_pembelian', halaman=halaman+1) }}">
+                        Berikutnya ›
+                    </a>
                 {% endif %}
             </div>
+
         </div>
+
     </section>
 
-    <p style="margin-top:18px">
-        <a href="{{ url_for('beranda') }}" class="button secondary">Kembali ke Beranda</a>
-    </p>
 </main>
 
 </body>

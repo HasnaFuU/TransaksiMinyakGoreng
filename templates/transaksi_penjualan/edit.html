@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Transaksi Penjualan</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            background: #f4f6f9;
+            color: #263238;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .header {
+            background: white;
+            padding: 25px 30px;
+            border-radius: 12px;
+            border-left: 5px solid #2563eb;
+            margin-bottom: 25px;
+        }
+
+        .header h2 {
+            margin: 0 0 8px;
+            font-size: 22px;
+        }
+
+        .header p {
+            margin: 0;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .form-card {
+            background: white;
+            border: 1px solid #e5eaf0;
+            border-radius: 12px;
+            padding: 30px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        input {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 14px;
+            color: #263238;
+        }
+
+        input:disabled,
+        input[readonly] {
+            background: #f1f5f9;
+            color: #64748b;
+            cursor: not-allowed;
+        }
+
+        .total-box {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            padding: 15px;
+        }
+
+        .total-box input {
+            background: white;
+            font-weight: bold;
+        }
+
+        .button-group {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 11px 20px;
+            border: none;
+            border-radius: 7px;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .btn-back {
+            background: #e8edf3;
+            color: #334155;
+        }
+
+        .btn-save {
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-save:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-back:hover {
+            background: #dbe3ec;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-card {
+                padding: 20px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .btn {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        <div class="header">
+            <h2>Edit Transaksi Penjualan</h2>
+            <p>Perbaiki jumlah atau harga satuan pada transaksi yang dipilih.</p>
+        </div>
+
+        <div class="form-card">
+            <form method="POST">
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label>Kode Barang</label>
+                        <input type="text" value="{{ data.kodeBarang }}" readonly>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Merek Barang</label>
+                        <input type="text" value="{{ data.merekBarang }}" readonly>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Pembuat</label>
+                        <input type="text" value="{{ data.pembuat }}" readonly>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Ukuran</label>
+                        <input type="text" value="{{ data.ukuran }}" readonly>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Satuan</label>
+                        <input type="text" value="{{ data.satuan }}" readonly>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Tanggal Transaksi</label>
+                        <input type="text" value="{{ data.Tanggal }}" readonly>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Jumlah</label>
+                        <input
+                            type="number"
+                            name="Jumlah"
+                            value="{{ data.Jumlah }}"
+                            min="1"
+                            step="1"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label>Harga Satuan</label>
+                        <input
+                            type="number"
+                            name="HargaSatuan"
+                            value="{{ data.HargaSatuan }}"
+                            min="0"
+                            step="1"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group full total-box">
+                        <label>Total Transaksi</label>
+                        <input
+                            type="text"
+                            value="Rp {{ '{:,.0f}'.format(data.Total|float).replace(',', '.') }}"
+                            readonly
+                        >
+                    </div>
+
+                </div>
+
+                <div class="button-group">
+                    <a href="{{ url_for('list_transaksi_penjualan') }}"
+                       class="btn btn-back">
+                        Kembali
+                    </a>
+
+                    <button type="submit" class="btn btn-save">
+                        Simpan Perubahan
+                    </button>
+                </div>
+
+            </form>
+        </div>
+
+    </div>
+</body>
+</html>

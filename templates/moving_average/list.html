@@ -12,14 +12,14 @@
 
         body {
             margin: 0;
-            padding: 25px;
+            padding: 30px;
             font-family: Arial, sans-serif;
             background: #f4f6f9;
             color: #263238;
         }
 
         .container {
-            max-width: 1400px;
+            max-width: 1450px;
             margin: auto;
         }
 
@@ -29,58 +29,94 @@
             align-items: center;
             flex-wrap: wrap;
             gap: 15px;
+            background: white;
+            padding: 25px 30px;
+            border-radius: 12px;
+            border-left: 5px solid #2563eb;
             margin-bottom: 25px;
         }
 
         h1 {
             margin: 0;
-            font-size: 25px;
+            font-size: 24px;
         }
 
         .subtitle {
             color: #718096;
-            margin-top: 7px;
+            margin-top: 8px;
             font-size: 14px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 11px 17px;
+            border: none;
+            border-radius: 7px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .btn:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #64748b;
+        }
+
+        .btn-secondary:hover {
+            background: #475569;
         }
 
         .card {
             background: white;
-            padding: 22px;
-            border-radius: 10px;
-            box-shadow: 0 2px 8px rgba(0,0,0,.05);
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid #e5eaf0;
         }
 
         .filter {
             display: flex;
             gap: 10px;
-            margin-bottom: 20px;
+            margin-bottom: 22px;
             flex-wrap: wrap;
         }
 
         input {
-            padding: 10px 13px;
+            padding: 11px 13px;
             border: 1px solid #d8dee8;
-            border-radius: 6px;
-            min-width: 240px;
+            border-radius: 7px;
+            min-width: 260px;
+            font-size: 13px;
+            outline: none;
         }
 
-        button, .btn {
-            padding: 10px 16px;
-            border: none;
-            border-radius: 6px;
-            background: #2457a7;
-            color: white;
-            cursor: pointer;
-            text-decoration: none;
-            font-size: 13px;
+        input:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
         }
 
         .btn-reset {
             background: #64748b;
         }
 
+        .btn-reset:hover {
+            background: #475569;
+        }
+
         .table-wrapper {
             overflow-x: auto;
+            border: 1px solid #e5eaf0;
+            border-radius: 9px;
         }
 
         table {
@@ -91,19 +127,24 @@
         }
 
         th, td {
-            padding: 12px 10px;
+            padding: 14px 12px;
             text-align: center;
             border-bottom: 1px solid #e8edf3;
             white-space: nowrap;
         }
 
         th {
-            background: #edf2f8;
+            background: #f1f5f9;
             color: #334155;
+            font-weight: bold;
         }
 
-        tr:hover td {
+        tbody tr:hover td {
             background: #f8fafc;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
         }
 
         .curr {
@@ -118,21 +159,29 @@
         .empty {
             padding: 30px;
             color: #718096;
-        }
-
-        .back {
-            color: #2457a7;
-            text-decoration: none;
-            font-size: 14px;
+            text-align: center;
         }
 
         @media (max-width: 600px) {
             body {
-                padding: 12px;
+                padding: 15px;
+            }
+
+            .header {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 21px;
             }
 
             .card {
-                padding: 14px;
+                padding: 15px;
+            }
+
+            .filter input {
+                width: 100%;
+                min-width: 0;
             }
         }
     </style>
@@ -149,8 +198,8 @@
             </div>
         </div>
 
-        <a href="{{ url_for('beranda') }}" class="back">
-            Kembali ke Dashboard
+        <a href="{{ url_for('beranda') }}" class="btn btn-secondary">
+            <span>⌂</span> Kembali ke Dashboard
         </a>
     </div>
 
@@ -167,7 +216,9 @@
                 value="{{ kode }}"
             >
 
-            <button type="submit">Cari</button>
+            <button type="submit" class="btn">
+                Cari
+            </button>
 
             <a href="{{ url_for('list_moving_average') }}"
                class="btn btn-reset">

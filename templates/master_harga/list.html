@@ -6,11 +6,13 @@
     <title>Master Harga - Putu Mahmud</title>
 
     <style>
-        * { box-sizing: border-box; }
+        * {
+            box-sizing: border-box;
+        }
 
         body {
             margin: 0;
-            padding: 25px;
+            padding: 30px;
             font-family: Arial, sans-serif;
             background: #f4f6f9;
             color: #263238;
@@ -27,46 +29,72 @@
             align-items: center;
             gap: 15px;
             flex-wrap: wrap;
-            margin-bottom: 22px;
+            background: white;
+            padding: 25px 30px;
+            border-radius: 12px;
+            border-left: 5px solid #2563eb;
+            margin-bottom: 25px;
         }
 
-        h1 { margin: 0; font-size: 25px; }
+        h1 {
+            margin: 0;
+            font-size: 24px;
+        }
 
         .subtitle {
             color: #718096;
             font-size: 14px;
-            margin-top: 7px;
-        }
-
-        .card {
-            background: white;
-            padding: 22px;
-            border-radius: 10px;
-            box-shadow: 0 2px 8px rgba(0,0,0,.05);
-        }
-
-        .actions {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin-bottom: 20px;
+            margin-top: 8px;
         }
 
         .btn {
-            display: inline-block;
-            padding: 10px 15px;
-            border: 0;
-            border-radius: 6px;
-            background: #2457a7;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 11px 17px;
+            border: none;
+            border-radius: 7px;
+            background: #2563eb;
             color: white;
             text-decoration: none;
             cursor: pointer;
             font-size: 13px;
+            font-weight: bold;
+            transition: 0.2s;
         }
 
-        .btn-secondary { background: #64748b; }
+        .btn:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+        }
 
-        .table-wrapper { overflow-x: auto; }
+        .btn-secondary {
+            background: #64748b;
+        }
+
+        .btn-secondary:hover {
+            background: #475569;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid #e5eaf0;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: flex-start;
+            margin-bottom: 20px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            border: 1px solid #e5eaf0;
+            border-radius: 9px;
+        }
 
         table {
             width: 100%;
@@ -76,18 +104,25 @@
         }
 
         th, td {
-            padding: 12px 10px;
+            padding: 14px 12px;
             text-align: center;
             border-bottom: 1px solid #e8edf3;
             white-space: nowrap;
         }
 
         th {
-            background: #edf2f8;
+            background: #f1f5f9;
             color: #334155;
+            font-weight: bold;
         }
 
-        tr:hover td { background: #f8fafc; }
+        tbody tr:hover td {
+            background: #f8fafc;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
 
         .active {
             color: #15803d;
@@ -99,27 +134,59 @@
         }
 
         .edit {
-            color: #2457a7;
+            display: inline-block;
+            padding: 7px 13px;
+            color: #2563eb;
+            background: #eff6ff;
+            border-radius: 6px;
             text-decoration: none;
             font-weight: bold;
+        }
+
+        .edit:hover {
+            background: #dbeafe;
         }
 
         .empty {
             padding: 30px;
             color: #718096;
+            text-align: center;
         }
 
         .message {
-            padding: 12px;
-            border-radius: 6px;
+            padding: 12px 15px;
+            border-radius: 7px;
             margin-bottom: 15px;
             background: #e8f5e9;
             color: #166534;
+            font-size: 13px;
         }
 
         .error {
             background: #fee2e2;
             color: #991b1b;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            .header {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 20px;
+            }
+
+            .card {
+                padding: 15px;
+            }
+
+            .btn {
+                font-size: 12px;
+            }
         }
     </style>
 </head>
@@ -136,7 +203,7 @@
         </div>
 
         <a href="{{ url_for('beranda') }}" class="btn btn-secondary">
-            Kembali ke Dashboard
+            <span>⌂</span> Kembali ke Dashboard
         </a>
     </div>
 

@@ -4,140 +4,273 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ "Edit" if mode == "edit" else "Tambah" }} Pembelian - Putu Mahmud</title>
+
     <style>
-        * { box-sizing: border-box; }
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             margin: 0;
             font-family: "Segoe UI", Arial, sans-serif;
-            background: #f3f5f9;
-            color: #263445;
+            background: #f4f6f9;
+            color: #263238;
         }
-        .header {
-            height: 58px;
-            background: #172b4d;
-            color: white;
+
+        .container {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .page-header {
+            background: white;
+            padding: 25px 30px;
+            border-radius: 12px;
+            border: 1px solid #e5eaf0;
+            border-left: 5px solid #2563eb;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .title-section h1 {
+            color: #263238;
+            font-size: 24px;
+            margin: 0 0 6px;
+        }
+
+        .subtitle {
+            color: #718096;
+            font-size: 14px;
+            margin: 0;
+        }
+
+        .header-actions {
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            padding: 0 30px;
+            flex-shrink: 0;
         }
-        .brand { font-size: 17px; font-weight: 700; }
-        .header-label { color: #b9c9df; font-size: 12px; }
-        .container { max-width: 950px; margin: 28px auto; padding: 0 20px; }
-        h1 { color: #172b4d; font-size: 24px; margin: 0 0 6px; }
-        .subtitle { color: #718096; font-size: 14px; margin: 0 0 22px; }
+
+        .button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            border: 0;
+            border-radius: 7px;
+            padding: 10px 15px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .secondary {
+            background: #e8edf3;
+            color: #475569;
+        }
+
+        .secondary:hover {
+            background: #dce4ee;
+        }
+
+        .primary {
+            background: #2563eb;
+            color: white;
+        }
+
+        .primary:hover {
+            background: #1d4ed8;
+        }
+
         .card {
             background: white;
-            border: 1px solid #e2e8f0;
-            border-radius: 10px;
+            border: 1px solid #e5eaf0;
+            border-radius: 12px;
             padding: 25px;
         }
+
         .section-title {
-            color: #172b4d;
+            color: #263238;
             font-size: 15px;
             font-weight: 700;
             margin: 0 0 18px;
         }
+
         .grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 18px 22px;
         }
-        .field { display: flex; flex-direction: column; gap: 7px; }
-        .field.full { grid-column: 1 / -1; }
-        label { font-size: 13px; font-weight: 600; color: #475569; }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .field.full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+        }
+
         input, textarea {
             width: 100%;
             border: 1px solid #cbd5e1;
-            border-radius: 6px;
+            border-radius: 7px;
             padding: 11px 12px;
             font: inherit;
             font-size: 13px;
             outline: none;
             background: white;
         }
+
         input:focus, textarea:focus {
             border-color: #2563eb;
             box-shadow: 0 0 0 3px #dbeafe;
         }
-        input[readonly] { background: #f1f5f9; color: #475569; }
-        textarea { min-height: 85px; resize: vertical; }
-        .hint { font-size: 11px; color: #94a3b8; }
-        .lookup-message { font-size: 12px; min-height: 17px; color: #64748b; }
-        .lookup-message.success { color: #15803d; }
-        .lookup-message.error { color: #dc2626; }
-        .divider { border: 0; border-top: 1px solid #e8edf3; margin: 25px 0; }
+
+        input[readonly] {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        textarea {
+            min-height: 85px;
+            resize: vertical;
+        }
+
+        .hint {
+            font-size: 11px;
+            color: #94a3b8;
+        }
+
+        .lookup-message {
+            font-size: 12px;
+            min-height: 17px;
+            color: #64748b;
+        }
+
+        .lookup-message.success {
+            color: #15803d;
+        }
+
+        .lookup-message.error {
+            color: #dc2626;
+        }
+
+        .divider {
+            border: 0;
+            border-top: 1px solid #e8edf3;
+            margin: 25px 0;
+        }
+
         .actions {
             display: flex;
             justify-content: flex-end;
             gap: 10px;
             margin-top: 25px;
         }
-        .button {
-            display: inline-block;
-            border: 0;
-            border-radius: 6px;
-            padding: 11px 18px;
-            text-decoration: none;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-        .primary { background: #2563eb; color: white; }
-        .secondary { background: #edf2f7; color: #475569; }
+
         .error-box {
             background: #fef2f2;
             color: #b91c1c;
             padding: 12px 15px;
-            border-radius: 6px;
+            border-radius: 8px;
             font-size: 13px;
             margin-bottom: 18px;
         }
+
         @media (max-width: 650px) {
-            .grid { grid-template-columns: 1fr; }
-            .field.full { grid-column: auto; }
-            .card { padding: 18px; }
-            .header { padding: 0 16px; }
+            .container {
+                padding: 0 14px;
+            }
+
+            .page-header {
+                align-items: flex-start;
+                flex-direction: column;
+                padding: 22px 20px;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .field.full {
+                grid-column: auto;
+            }
+
+            .card {
+                padding: 18px;
+            }
         }
     </style>
 </head>
+
 <body>
 
-<header class="header">
-    <div class="brand">PUTU MAHMUD</div>
-    <div class="header-label">TRANSAKSI PEMBELIAN</div>
-</header>
-
 <main class="container">
-    <h1>{{ "Edit Pembelian" if mode == "edit" else "Tambah Pembelian" }}</h1>
-    <p class="subtitle">
-        {{ "Perbarui informasi transaksi pembelian barang." if mode == "edit"
-           else "Masukkan informasi pembelian barang dari supplier." }}
-    </p>
+
+    <header class="page-header">
+
+        <div class="title-section">
+            <h1>{{ "Edit Pembelian" if mode == "edit" else "Tambah Pembelian" }}</h1>
+
+            <p class="subtitle">
+                {{ "Perbarui informasi transaksi pembelian barang." if mode == "edit"
+                   else "Masukkan informasi pembelian barang dari supplier." }}
+            </p>
+        </div>
+
+        <div class="header-actions">
+            <a href="{{ url_for('beranda') }}" class="button secondary">
+                <span>⌂</span>
+                Halaman Utama
+            </a>
+        </div>
+
+    </header>
 
     {% if error %}
         <div class="error-box">{{ error }}</div>
     {% endif %}
 
     <section class="card">
+
         <form method="POST"
               action="{% if mode == 'edit' %}{{ url_for('edit_transaksi_pembelian', id_transaksi=data['id']) }}{% else %}{{ url_for('tambah_transaksi_pembelian') }}{% endif %}">
 
             <h2 class="section-title">Informasi Barang</h2>
 
             <div class="grid">
+
                 <div class="field">
                     <label for="kodeBarang">Kode Barang / Barcode *</label>
+
                     <input type="text" id="kodeBarang" name="kodeBarang"
                            value="{{ data.get('kodeBarang', '') }}"
                            placeholder="Ketik atau scan barcode"
                            autocomplete="off" required autofocus>
-                    <span class="hint">Scan barcode atau ketik kode barang, lalu tekan Enter/Tab.</span>
+
+                    <span class="hint">
+                        Scan barcode atau ketik kode barang, lalu tekan Enter/Tab.
+                    </span>
+
                     <span id="lookupMessage" class="lookup-message"></span>
                 </div>
 
                 <div class="field">
                     <label for="merekBarang">Merek *</label>
+
                     <input type="text" id="merekBarang" name="Merek"
                            value="{{ data.get('merekBarang', data.get('Merek', '')) }}"
                            placeholder="Terisi otomatis" readonly required>
@@ -145,6 +278,7 @@
 
                 <div class="field">
                     <label for="pembuat">Pembuat *</label>
+
                     <input type="text" id="pembuat" name="Pembuat"
                            value="{{ data.get('Pembuat', '') }}"
                            placeholder="Terisi otomatis" readonly required>
@@ -152,10 +286,12 @@
 
                 <div class="field">
                     <label for="ukuran">Ukuran *</label>
+
                     <input type="text" id="ukuran" name="Ukuran"
                            value="{{ data.get('Ukuran', '') }}"
                            placeholder="Terisi otomatis" readonly required>
                 </div>
+
             </div>
 
             <hr class="divider">
@@ -163,8 +299,10 @@
             <h2 class="section-title">Detail Pembelian</h2>
 
             <div class="grid">
+
                 <div class="field">
                     <label for="Qty">Qty Pembelian *</label>
+
                     <input type="number" id="Qty" name="Qty" min="1"
                            value="{{ data.get('Qty', '') }}"
                            placeholder="Masukkan jumlah pembelian" required>
@@ -172,6 +310,7 @@
 
                 <div class="field">
                     <label for="Harga">Harga *</label>
+
                     <input type="number" id="Harga" name="Harga" min="0"
                            value="{{ data.get('Harga', '') }}"
                            placeholder="Masukkan harga" required>
@@ -179,6 +318,7 @@
 
                 <div class="field">
                     <label for="Tanggal">Tanggal Pembelian *</label>
+
                     <input type="date" id="Tanggal" name="Tanggal"
                            value="{{ tanggal_form }}"
                            required>
@@ -186,6 +326,7 @@
 
                 <div class="field">
                     <label for="namaPenjual">Nama Penjual / Supplier *</label>
+
                     <input type="text" id="namaPenjual" name="namaPenjual"
                            value="{{ data.get('namaPenjual', '') }}"
                            placeholder="Nama supplier" required>
@@ -193,20 +334,30 @@
 
                 <div class="field full">
                     <label for="Keterangan">Keterangan</label>
+
                     <textarea id="Keterangan" name="Keterangan"
                               placeholder="Keterangan tambahan (opsional)">{{ data.get('Keterangan', '') }}</textarea>
                 </div>
+
             </div>
 
             <div class="actions">
+
                 <a href="{{ url_for('halaman_transaksi_pembelian') }}"
-                   class="button secondary">Batal</a>
+                   class="button secondary">
+                    Batal
+                </a>
+
                 <button type="submit" class="button primary">
                     {{ "Simpan Perubahan" if mode == "edit" else "Simpan Pembelian" }}
                 </button>
+
             </div>
+
         </form>
+
     </section>
+
 </main>
 
 <script>

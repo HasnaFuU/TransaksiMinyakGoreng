@@ -10,59 +10,97 @@
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: "Segoe UI", Arial, sans-serif;
         }
 
         body {
-            background: #f3f5f9;
-            color: #263445;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #263238;
             min-height: 100vh;
         }
 
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            padding: 30px;
+        }
+
+        /* HEADER */
         .header {
-            background: #17365d;
-            color: white;
-            padding: 20px 40px;
-            box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+            background: #ffffff;
+            padding: 25px 30px;
+            border-radius: 12px;
+            margin: 22px auto 25px;
+            width: min(1000px, calc(100% - 60px));
+            border-left: 5px solid #2563eb;
+            border-top: 1px solid #e5eaf0;
+            border-right: 1px solid #e5eaf0;
+            border-bottom: 1px solid #e5eaf0;
         }
 
         .header h2 {
             font-size: 22px;
-            letter-spacing: 1px;
+            color: #263238;
+            margin-bottom: 5px;
         }
 
         .header p {
-            font-size: 12px;
-            margin-top: 4px;
-            color: #cbd8e8;
+            font-size: 13px;
+            color: #718096;
         }
 
-        .container {
-            max-width: 850px;
-            margin: 45px auto;
-            padding: 0 20px;
+        /* TOMBOL DASHBOARD */
+        .top-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 22px;
         }
 
+        .btn-dashboard {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: #ffffff;
+            color: #475569;
+            border: 1px solid #dce3ec;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .btn-dashboard:hover {
+            color: #2563eb;
+            border-color: #2563eb;
+            background: #f8fafc;
+        }
+
+        /* JUDUL */
         .page-title {
-            margin-bottom: 25px;
+            margin-bottom: 22px;
         }
 
         .page-title h1 {
-            font-size: 25px;
-            color: #17365d;
-            margin-bottom: 7px;
+            font-size: 23px;
+            color: #263238;
+            margin-bottom: 8px;
         }
 
         .page-title p {
-            color: #788493;
+            color: #718096;
             font-size: 14px;
+            line-height: 1.5;
         }
 
+        /* FORM */
         .form-card {
-            background: white;
+            background: #ffffff;
+            border: 1px solid #e5eaf0;
             border-radius: 12px;
-            padding: 30px;
-            box-shadow: 0 4px 18px rgba(0,0,0,0.06);
+            padding: 28px;
+            box-shadow: 0 2px 8px rgba(31, 45, 61, 0.04);
         }
 
         .form-grid {
@@ -84,73 +122,37 @@
         label {
             font-size: 13px;
             font-weight: 600;
-            color: #34445a;
+            color: #334155;
         }
 
         input, select, textarea {
             width: 100%;
-            padding: 12px 13px;
-            border: 1px solid #d9e0e8;
+            padding: 11px 13px;
+            border: 1px solid #d6dee8;
             border-radius: 7px;
+            font-family: Arial, sans-serif;
             font-size: 14px;
-            color: #263445;
+            color: #263238;
+            background: #ffffff;
             outline: none;
-            background: white;
             transition: 0.2s;
         }
 
         input:focus, select:focus, textarea:focus {
-            border-color: #2874bd;
-            box-shadow: 0 0 0 3px rgba(40,116,189,0.10);
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.10);
         }
 
         textarea {
             resize: vertical;
-            min-height: 90px;
+            min-height: 100px;
         }
 
-        .form-actions {
-            display: flex;
-            justify-content: flex-end;
-            gap: 12px;
-            margin-top: 30px;
-            padding-top: 22px;
-            border-top: 1px solid #edf0f4;
-        }
-
-        .btn {
-            padding: 11px 22px;
-            border: none;
-            border-radius: 7px;
-            font-size: 14px;
-            font-weight: 600;
-            text-decoration: none;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-
-        .btn-cancel {
-            background: #edf0f4;
-            color: #526174;
-        }
-
-        .btn-cancel:hover {
-            background: #dfe5ec;
-        }
-
-        .btn-save {
-            background: #173f70;
-            color: white;
-        }
-
-        .btn-save:hover {
-            background: #22578f;
-        }
-
+        /* PESAN */
         .message {
             padding: 12px 15px;
-            margin-bottom: 20px;
-            border-radius: 7px;
+            margin-bottom: 18px;
+            border-radius: 8px;
             font-size: 13px;
         }
 
@@ -166,21 +168,76 @@
             border: 1px solid #b8e3c5;
         }
 
+        /* TOMBOL FORM */
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 28px;
+            padding-top: 22px;
+            border-top: 1px solid #e8edf3;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 11px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-cancel {
+            background: #ffffff;
+            color: #475569;
+            border: 1px solid #dce3ec;
+        }
+
+        .btn-cancel:hover {
+            background: #f1f5f9;
+        }
+
+        .btn-save {
+            background: #2563eb;
+            color: #ffffff;
+            border: 1px solid #2563eb;
+        }
+
+        .btn-save:hover {
+            background: #1d4ed8;
+        }
+
+        /* RESPONSIVE */
         @media (max-width: 600px) {
-            .header {
-                padding: 18px 20px;
+            .container {
+                padding: 18px;
             }
 
-            .container {
-                margin: 25px auto;
+            .header {
+                width: calc(100% - 36px);
+                padding: 18px;
+                margin-top: 18px;
+            }
+
+            .header h2 {
+                font-size: 19px;
+            }
+
+            .page-title h1 {
+                font-size: 21px;
             }
 
             .form-card {
-                padding: 20px;
+                padding: 18px;
             }
 
             .form-grid {
                 grid-template-columns: 1fr;
+                gap: 18px;
             }
 
             .form-group.full {
@@ -192,7 +249,6 @@
             }
 
             .btn {
-                text-align: center;
                 width: 100%;
             }
         }
@@ -207,7 +263,8 @@
     </header>
 
     <main class="container">
-
+        
+        <!-- JUDUL HALAMAN -->
         <div class="page-title">
             <h1>
                 {% if mode == "edit" %}
@@ -337,6 +394,7 @@
 
             </form>
         </section>
+
     </main>
 
 </body>

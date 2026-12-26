@@ -7,164 +7,234 @@
 
     <style>
         * {
+            margin: 0;
+            padding: 0;
             box-sizing: border-box;
-            font-family: "Segoe UI", sans-serif;
         }
 
         body {
-            margin: 0;
-            background: #F3F5F9;
-            color: #263445;
-        }
-
-        header {
-            background: #172B4D;
-            color: white;
-            padding: 15px 30px;
-            display: flex;
-            justify-content: space-between;
-        }
-
-        header span {
-            color: #B9C9DF;
-            font-size: 13px;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #263238;
         }
 
         .container {
-            max-width: 680px;
-            margin: 35px auto;
-            padding: 0 18px;
+            max-width: 1200px;
+            margin: auto;
+            padding: 30px;
         }
 
-        h2 {
-            color: #172B4D;
-            margin-bottom: 5px;
+        /* HEADER - MENGIKUTI INDEX.HTML */
+        .header {
+            background: #ffffff;
+            padding: 25px 30px;
+            border-radius: 12px;
+            margin-bottom: 35px;
+            border-left: 5px solid #2563eb;
         }
 
-        .subjudul {
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 7px;
+        }
+
+        .header p {
             color: #718096;
             font-size: 14px;
-            margin-bottom: 22px;
         }
 
+        /* JUDUL HALAMAN */
+        .welcome {
+            margin-bottom: 25px;
+        }
+
+        .welcome h2 {
+            font-size: 23px;
+            margin-bottom: 8px;
+        }
+
+        .welcome p {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        /* CARD FORM */
         .card {
-            background: white;
-            border: 1px solid #E2E8F0;
-            border-radius: 10px;
+            background: #ffffff;
             padding: 25px;
+            border-radius: 12px;
+            border: 1px solid #e5eaf0;
+            max-width: 850px;
+            margin: 0 auto;
         }
 
         .form-group {
-            margin-bottom: 18px;
+            margin-bottom: 20px;
         }
 
         label {
             display: block;
-            margin-bottom: 7px;
+            margin-bottom: 8px;
             font-size: 13px;
-            font-weight: 600;
+            font-weight: bold;
             color: #475569;
         }
 
         input, select {
             width: 100%;
-            padding: 11px 12px;
-            border: 1px solid #D9E1EC;
-            border-radius: 6px;
+            padding: 12px 14px;
+            border: 1px solid #d9e1ec;
+            border-radius: 8px;
+            font-family: Arial, sans-serif;
             font-size: 14px;
             outline: none;
             background: white;
+            color: #263238;
+            transition: 0.2s ease;
         }
 
         input:focus, select:focus {
-            border-color: #2563EB;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
         }
 
         input[readonly] {
-            background: #EEF2F7;
+            background: #f8fafc;
             color: #475569;
+            cursor: not-allowed;
         }
 
+        /* KETERANGAN FORMAT STOK */
         .info {
-            background: #EFF6FF;
-            color: #1E40AF;
-            border-radius: 6px;
-            padding: 12px;
-            font-size: 12px;
-            margin-bottom: 18px;
-            line-height: 1.6;
+            background: #eff6ff;
+            color: #1e40af;
+            border: 1px solid #dbeafe;
+            border-radius: 8px;
+            padding: 14px 16px;
+            font-size: 13px;
+            margin-bottom: 20px;
+            line-height: 1.7;
         }
 
+        /* HASIL PERHITUNGAN */
         .hasil {
-            background: #F0FDF4;
-            border: 1px solid #BBF7D0;
-            padding: 15px;
-            border-radius: 7px;
-            margin-bottom: 20px;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            padding: 17px 18px;
+            border-radius: 10px;
+            margin-bottom: 22px;
         }
 
         .hasil small {
             display: block;
-            color: #64748B;
-            margin-bottom: 5px;
+            color: #64748b;
+            margin-bottom: 7px;
+            font-size: 12px;
         }
 
         .hasil strong {
-            font-size: 22px;
-            color: #15803D;
+            font-size: 23px;
+            color: #15803d;
         }
 
+        /* TOMBOL */
         .tombol {
             display: flex;
             justify-content: flex-end;
             gap: 10px;
-            margin-top: 22px;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #e5eaf0;
         }
 
         .btn {
+            display: inline-block;
             text-decoration: none;
             border: none;
-            border-radius: 6px;
+            border-radius: 8px;
             padding: 11px 20px;
             cursor: pointer;
+            font-family: Arial, sans-serif;
             font-size: 13px;
-            font-weight: 600;
+            font-weight: bold;
+            transition: 0.2s ease;
         }
 
         .btn-primary {
-            background: #2563EB;
+            background: #2563eb;
             color: white;
         }
 
+        .btn-primary:hover {
+            background: #1d4ed8;
+        }
+
         .btn-secondary {
-            background: #E8EDF3;
+            background: #e8edf3;
             color: #475569;
         }
 
+        .btn-secondary:hover {
+            background: #dbe2ea;
+        }
+
+        /* PESAN */
         .flash {
-            padding: 12px;
+            padding: 12px 15px;
             margin-bottom: 15px;
-            background: #FEF2F2;
-            color: #B91C1C;
-            border-radius: 6px;
+            background: #fef2f2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+            border-radius: 8px;
             font-size: 13px;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 500px) {
+            .container {
+                padding: 18px;
+            }
+
+            .header {
+                padding: 20px;
+                margin-bottom: 25px;
+            }
+
+            .header h1 {
+                font-size: 20px;
+            }
+
+            .card {
+                padding: 18px;
+            }
+
+            .tombol {
+                flex-direction: column-reverse;
+            }
+
+            .btn {
+                width: 100%;
+                text-align: center;
+            }
         }
     </style>
 </head>
 
 <body>
 
-<header>
-    <strong>PUTU MAHMUD</strong>
-    <span>STOCK WAREHOUSE</span>
-</header>
-
 <main class="container">
 
-    <h2>Form Input Stock Warehouse</h2>
-    <p class="subjudul">
-        Catat perubahan persediaan barang.
-    </p>
+    <header class="header">
+        <div>
+            <h1>Toko Grosir Putu Mahmud</h1>
+            <p>Sistem Informasi Pengelolaan Toko</p>
+        </div>
+    </header>
+
+    <section class="welcome">
+        <h2>Form Input Stock Warehouse</h2>
+        <p>Catat perubahan persediaan barang.</p>
+    </section>
 
     {% with messages = get_flashed_messages() %}
         {% if messages %}
