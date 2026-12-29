@@ -24,7 +24,6 @@
             padding: 30px;
         }
 
-        /* HEADER */
         header {
             background: #ffffff;
             padding: 25px 30px;
@@ -46,9 +45,13 @@
             font-size: 13px;
         }
 
-        /* JUDUL */
         .judul {
             margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
         }
 
         .judul h2 {
@@ -61,7 +64,6 @@
             font-size: 14px;
         }
 
-        /* CARD */
         .card {
             background: #ffffff;
             padding: 25px 20px;
@@ -75,6 +77,7 @@
             align-items: center;
             margin-bottom: 20px;
             gap: 15px;
+            flex-wrap: wrap;
         }
 
         .card-header h3 {
@@ -82,7 +85,6 @@
             color: #263238;
         }
 
-        /* TOMBOL */
         .btn {
             display: inline-block;
             min-width: 130px;
@@ -107,15 +109,43 @@
             background: #1d4ed8;
         }
 
-        /* TABEL */
+        .btn-buka {
+            min-width: auto;
+            padding: 9px 12px;
+            background: #2563eb;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .btn-buka:hover {
+            background: #1d4ed8;
+        }
+
+        .form-buka {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .input-dus {
+            width: 65px;
+            padding: 9px;
+            border: 1px solid #d1d5db;
+            border-radius: 7px;
+            font-family: inherit;
+        }
+
         .table-wrap {
+            position: sticky;
             overflow-x: auto;
         }
 
         table {
             width: 100%;
             border-collapse: collapse;
-            min-width: 850px;
+            min-width: 1150px;
         }
 
         th {
@@ -145,6 +175,7 @@
         .stok {
             font-weight: 700;
             color: #263238;
+            white-space: nowrap;
         }
 
         .stok-akhir {
@@ -162,10 +193,9 @@
             padding: 15px 5px 0;
             color: #718096;
             font-size: 12px;
-            background: #ffffff;
+            line-height: 1.7;
         }
 
-        /* PESAN */
         .flash {
             padding: 12px 16px;
             margin-bottom: 15px;
@@ -191,7 +221,6 @@
 
             .card-header {
                 align-items: flex-start;
-                gap: 12px;
                 flex-direction: column;
             }
 
@@ -212,8 +241,14 @@
     </header>
 
     <div class="judul">
-        <h2>Stock Warehouse</h2>
-        <p>Informasi persediaan barang berdasarkan kode barang.</p>
+        <div>
+            <h2>Stock Warehouse</h2>
+            <p>Informasi persediaan barang berdasarkan kode barang.</p>
+        </div>
+
+        <a href="{{ url_for('beranda') }}" class="btn btn-primary">
+            ⌂ Halaman Utama
+        </a>
     </div>
 
     {% with messages = get_flashed_messages() %}
@@ -229,9 +264,9 @@
         <div class="card-header">
             <h3>Data Stok Barang</h3>
 
-            <a href="{{ url_for('form_stock_wh') }}"
+            <a href="{{ url_for('list_rekonsiliasi') }}"
                class="btn btn-primary">
-                + Tambah Stok
+                Rekonsiliasi
             </a>
         </div>
 
@@ -248,6 +283,7 @@
                         <th>Penjualan</th>
                         <th>Stock Akhir</th>
                         <th>Tanggal</th>
+                        <th>Aksi</th>
                     </tr>
                 </thead>
 
@@ -263,11 +299,11 @@
                             {{ item.stockSebelum }}
                         </td>
 
-                        <td>
+                        <td class="stok">
                             {{ item.stockPembelian }}
                         </td>
 
-                        <td>
+                        <td class="stok">
                             {{ item.stockPenjualan }}
                         </td>
 
@@ -278,11 +314,30 @@
                         <td>
                             {{ item.Tanggal.strftime('%d-%m-%Y') if item.Tanggal else '-' }}
                         </td>
+
+                        <td>
+                            <form method="POST"
+                                  action="{{ url_for('buka_dus_stock_wh', kode_barang=item.kodeBarang) }}"
+                                  class="form-buka">
+
+                                <input type="number"
+                                       name="jumlah_dus"
+                                       min="1"
+                                       max="{{ item.stockDus }}"
+                                       value="1"
+                                       required
+                                       class="input-dus">
+
+                                <button type="submit" class="btn btn-buka">
+                                    Buka Dus
+                                </button>
+                            </form>
+                        </td>
                     </tr>
 
                     {% else %}
                     <tr>
-                        <td colspan="9" class="kosong">
+                        <td colspan="10" class="kosong">
                             Belum ada catatan stok barang.
                         </td>
                     </tr>
@@ -290,12 +345,6 @@
                 </tbody>
             </table>
         </div>
-
-        <div class="keterangan">
-            Format stok: sisa pcs / jumlah dus. Contoh 4/20 berarti
-            4 pcs dan 20 dus. Kapasitas dus mengikuti Master Barang.
-        </div>
-
     </section>
 
 </main>

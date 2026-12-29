@@ -1,8 +1,5 @@
-
 import traceback
 from datetime import datetime
-
-from psycopg2 import sql
 
 from config.database import get_connection
 from config.aktivitas import catat, catat_mandiri
@@ -18,8 +15,7 @@ STATUS_DELETED = "3"
 
 _ID_KUNCI = 40404
 
-# Satuan yang menunjukkan barang biasa.
-# Barang-barang ini dibeli dalam DUS dan dikonversi ke PCS.
+# Barang biasa yang pembeliannya dihitung dalam dus.
 SATUAN_BARANG = {
     "PCS",
     "DUS",
@@ -34,30 +30,8 @@ class RekonsiliasiError(Exception):
     pass
 
 
-def _konversi_qty(qty, qty_per_box, satuan):
-    """
-    Barang biasa:
-        Qty pembelian dalam DUS dikonversi ke PCS.
-
-    Gas:
-        Qty tetap mengikuti satuan Master Barang,
-        misalnya TABUNG.
-    """
-    qty = int(qty or 0)
-    satuan = str(satuan or "").strip().upper()
-
-    if satuan not in SATUAN_BARANG:
-        return qty
-
-    kapasitas = int(qty_per_box or 0)
-
-    if kapasitas <= 0:
-        raise RekonsiliasiError(
-            "Qty per box tidak valid untuk barang dengan satuan "
-            f"{satuan or 'PCS'}."
-        )
-
-    return qty * kapasitas
+def _barang_dus(satuan):
+    return str(satuan or "").strip().upper() in SATUAN_BARANG
 
 
 def _ambil_master(cur, kode):
@@ -80,18 +54,17 @@ def _ambil_master(cur, kode):
     return hasil[0], hasil[1]
 
 
-def _syarat_menunggu():
-    return """
-        "stUpdStk" = '0'
-        AND COALESCE("stTransaksi", '1') <> '3'
-        AND "Tanggal" <= %s
+def _ambil_transaksi_menunggu(cur, batas, kunci=False):
+    """
+    Mengambil transaksi yang belum direkonsiliasi.
+
+    ctid digunakan untuk memastikan hanya baris transaksi
+    yang benar-benar dibaca yang diperbarui statusnya.
     """
 
-
-def _ambil_transaksi_menunggu(cur, batas):
-    cur.execute(
-        f"""
+    sql = """
         SELECT
+            p.ctid::text,
             p."kodeBarang",
             p."Qty",
             m."qtyPerBox",
@@ -104,47 +77,58 @@ def _ambil_transaksi_menunggu(cur, batas):
             AND COALESCE(p."stTransaksi", '1') <> '3'
             AND p."Tanggal" <= %s
         ORDER BY p."Tanggal", p."kodeBarang"
-        """,
-        (batas,)
-    )
+    """
+
+    if kunci:
+        sql += " FOR UPDATE OF p"
+
+    cur.execute(sql, (batas,))
 
     return cur.fetchall()
 
 
 def _agregasi(rows):
     """
-    Mengelompokkan transaksi berdasarkan kode barang.
+    Barang biasa:
+        Pembelian disimpan sebagai jumlah dus.
 
-    Format rows:
-    (kodeBarang, Qty, qtyPerBox, Satuan)
-
-    Hasil:
-    {
-        kodeBarang: {
-            "jumlah_transaksi": int,
-            "jumlah": int,
-            "satuan": str
-        }
-    }
+    Barang non-dus:
+        Jumlah disimpan sebagai satuan lepas pada kolom PCS.
     """
+
     hasil = {}
 
-    for kode, qty, qty_per_box, satuan in rows:
-        jumlah = _konversi_qty(
-            qty,
-            qty_per_box,
-            satuan
-        )
+    for ctid, kode, qty, qty_per_box, satuan in rows:
+        jumlah = int(qty or 0)
+
+        if jumlah < 0:
+            raise RekonsiliasiError(
+                f"Jumlah pembelian barang {kode} tidak boleh negatif."
+            )
 
         if kode not in hasil:
             hasil[kode] = {
                 "jumlah_transaksi": 0,
-                "jumlah": 0,
-                "satuan": satuan or "PCS"
+                "jumlah_pcs": 0,
+                "jumlah_dus": 0,
+                "satuan": satuan or "PCS",
+                "kapasitas": int(qty_per_box or 0),
+                "barang_dus": _barang_dus(satuan)
             }
 
-        hasil[kode]["jumlah_transaksi"] += 1
-        hasil[kode]["jumlah"] += jumlah
+        data = hasil[kode]
+        data["jumlah_transaksi"] += 1
+
+        if data["barang_dus"]:
+            if data["kapasitas"] <= 0:
+                raise RekonsiliasiError(
+                    f"Qty per box tidak valid untuk barang {kode}."
+                )
+
+            data["jumlah_dus"] += jumlah
+
+        else:
+            data["jumlah_pcs"] += jumlah
 
     return hasil
 
@@ -152,10 +136,10 @@ def _agregasi(rows):
 def pratinjau(batas=None):
     """
     Menampilkan transaksi yang menunggu rekonsiliasi.
-
-    Jumlah barang biasa ditampilkan dalam PCS.
-    Jumlah gas ditampilkan sesuai satuan Master Barang.
+    Barang biasa ditampilkan dalam dus.
+    Barang non-dus mengikuti satuan Master Barang.
     """
+
     if batas is None:
         batas = datetime.now()
 
@@ -169,11 +153,18 @@ def pratinjau(batas=None):
             rincian = []
 
             for kode, data in sorted(agregat.items()):
+                if data["barang_dus"]:
+                    jumlah = data["jumlah_dus"]
+                    satuan = "DUS"
+                else:
+                    jumlah = data["jumlah_pcs"]
+                    satuan = data["satuan"]
+
                 rincian.append((
                     kode,
                     data["jumlah_transaksi"],
-                    data["jumlah"],
-                    data["satuan"]
+                    jumlah,
+                    satuan
                 ))
 
             return {
@@ -222,9 +213,10 @@ def _catat_log(
 
 def _catat_gagal(pemicu, batas, pesan):
     """
-    Pencatatan kegagalan dilakukan pada koneksi terpisah
+    Pencatatan kegagalan menggunakan koneksi terpisah
     karena transaksi utama sudah di-rollback.
     """
+
     try:
         conn = get_connection()
 
@@ -272,8 +264,12 @@ def jalankan(pemicu="manual"):
     - Tidak berstatus Deleted.
     - Tanggal transaksi tidak melewati batas rekonsiliasi.
 
+    Pembelian barang biasa masuk ke stockPembelianDus.
+    Barang non-dus masuk ke stockPembelianPCS.
+
     Seluruh perubahan dilakukan dalam satu transaksi database.
     """
+
     batas = datetime.now()
     conn = get_connection()
 
@@ -286,8 +282,12 @@ def jalankan(pemicu="manual"):
                 (_ID_KUNCI,)
             )
 
-            # Ambil transaksi yang memenuhi syarat.
-            rows = _ambil_transaksi_menunggu(cur, batas)
+            # Ambil dan kunci baris transaksi yang akan diproses.
+            rows = _ambil_transaksi_menunggu(
+                cur,
+                batas,
+                kunci=True
+            )
 
             if not rows:
                 _catat_log(
@@ -320,20 +320,32 @@ def jalankan(pemicu="manual"):
 
             agregat = _agregasi(rows)
 
-            # Tandai transaksi yang diproses sebagai sudah update stok.
-            cur.execute(
-                f"""
-                UPDATE transaksi_pembelian
-                SET "stUpdStk" = '1'
-                WHERE {_syarat_menunggu()}
-                RETURNING "kodeBarang"
-                """,
-                (batas,)
-            )
+            # Tandai hanya baris transaksi yang benar-benar dibaca.
+            jumlah_diperbarui = 0
 
-            transaksi_diperbarui = cur.fetchall()
+            for ctid, kode, qty, qty_per_box, satuan in rows:
+                cur.execute(
+                    """
+                    UPDATE transaksi_pembelian
+                    SET "stUpdStk" = '1'
+                    WHERE
+                        ctid = %s::tid
+                        AND "stUpdStk" = '0'
+                        AND COALESCE("stTransaksi", '1') <> '3'
+                    RETURNING "kodeBarang"
+                    """,
+                    (ctid,)
+                )
 
-            if len(transaksi_diperbarui) != len(rows):
+                if cur.fetchone() is None:
+                    raise RekonsiliasiError(
+                        f"Transaksi pembelian barang {kode} "
+                        "gagal diperbarui statusnya."
+                    )
+
+                jumlah_diperbarui += 1
+
+            if jumlah_diperbarui != len(rows):
                 raise RekonsiliasiError(
                     "Jumlah transaksi yang diperbarui tidak sesuai "
                     "dengan jumlah transaksi yang dibaca."
@@ -342,63 +354,95 @@ def jalankan(pemicu="manual"):
             rincian_hasil = []
 
             for kode, data in sorted(agregat.items()):
-                pembelian = data["jumlah"]
 
-                # Ambil stok akhir terakhir barang tersebut.
+                pembelian_pcs = data["jumlah_pcs"]
+                pembelian_dus = data["jumlah_dus"]
+
+                # Menggunakan kunci yang sama dengan proses Buka Dus.
                 cur.execute(
                     """
-                    SELECT "stockAkhir"
+                    SELECT pg_advisory_xact_lock(hashtext(%s))
+                    """,
+                    (kode,)
+                )
+
+                # Ambil stok terakhir setelah kunci diperoleh.
+                cur.execute(
+                    """
+                    SELECT
+                        "stockAkhirPCS",
+                        "stockAkhirDus"
                     FROM stock_wh
                     WHERE "kodeBarang" = %s
                     ORDER BY "Tanggal" DESC
                     LIMIT 1
+                    FOR UPDATE
                     """,
                     (kode,)
                 )
 
                 hasil_stok = cur.fetchone()
 
-                sebelum = (
-                    int(hasil_stok[0])
-                    if hasil_stok
-                    else 0
+                sebelum_pcs = (
+                    int(hasil_stok[0] or 0)
+                    if hasil_stok else 0
                 )
 
-                akhir = sebelum + pembelian
+                sebelum_dus = (
+                    int(hasil_stok[1] or 0)
+                    if hasil_stok else 0
+                )
 
-                # Tambahkan catatan stok baru.
+                # Pembelian menambah dus atau satuan lepas.
+                akhir_pcs = sebelum_pcs + pembelian_pcs
+                akhir_dus = sebelum_dus + pembelian_dus
+
+                # Simpan catatan stok baru.
                 cur.execute(
                     """
                     INSERT INTO stock_wh (
                         "kodeBarang",
                         "Tanggal",
-                        "stockSebelum",
-                        "stockPembelian",
-                        "stockPenjualan",
-                        "stockAkhir"
+                        "stockSebelumPCS",
+                        "stockSebelumDus",
+                        "stockPembelianPCS",
+                        "stockPembelianDus",
+                        "stockPenjualanPCS",
+                        "stockPenjualanDus",
+                        "stockBukaDus",
+                        "stockAkhirPCS",
+                        "stockAkhirDus"
                     )
                     VALUES (
                         %s,
-                        NOW(),
+                        clock_timestamp(),
+                        %s,
+                        %s,
                         %s,
                         %s,
                         0,
+                        0,
+                        0,
+                        %s,
                         %s
                     )
                     """,
                     (
                         kode,
-                        sebelum,
-                        pembelian,
-                        akhir
+                        sebelum_pcs,
+                        sebelum_dus,
+                        pembelian_pcs,
+                        pembelian_dus,
+                        akhir_pcs,
+                        akhir_dus
                     )
                 )
 
                 rincian_hasil.append((
                     kode,
-                    sebelum,
-                    pembelian,
-                    akhir
+                    f"{sebelum_pcs}/{sebelum_dus}",
+                    f"{pembelian_pcs}/{pembelian_dus}",
+                    f"{akhir_pcs}/{akhir_dus}"
                 ))
 
             jumlah_transaksi = len(rows)
@@ -462,6 +506,7 @@ def riwayat(batas_baris=20):
     """
     Mengambil riwayat rekonsiliasi terbaru.
     """
+
     conn = get_connection()
 
     try:

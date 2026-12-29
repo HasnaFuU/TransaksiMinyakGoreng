@@ -1,4 +1,3 @@
-
 from decimal import Decimal, ROUND_HALF_UP, InvalidOperation
 from config.database import get_connection
 

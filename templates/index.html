@@ -7,212 +7,313 @@
 
     <style>
         * {
+            box-sizing: border-box;
             margin: 0;
             padding: 0;
-            box-sizing: border-box;
         }
 
         body {
-            font-family: Arial, sans-serif;
+            font-family: Arial, Helvetica, sans-serif;
             background: #f4f6f9;
-            color: #263238;
+            color: #1f2937;
+            min-height: 100vh;
         }
 
         .container {
             max-width: 1200px;
-            margin: auto;
-            padding: 30px;
+            margin: 0 auto;
+            padding: 30px 24px;
         }
 
         .header {
             background: #ffffff;
             padding: 25px 30px;
             border-radius: 12px;
-            margin-bottom: 35px;
             border-left: 5px solid #2563eb;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            margin-bottom: 28px;
         }
 
         .header h1 {
-            font-size: 24px;
-            margin-bottom: 7px;
-        }
-
-        .header p {
-            color: #718096;
-            font-size: 14px;
-        }
-
-        .welcome {
-            margin-bottom: 25px;
-        }
-
-        .welcome h2 {
-            font-size: 23px;
+            font-size: 25px;
+            color: #1e293b;
             margin-bottom: 8px;
         }
 
-        .welcome p {
-            color: #718096;
+        .header p {
+            color: #64748b;
             font-size: 14px;
         }
 
         .menu-grid {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 18px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
         }
 
-        .menu-card {
-            display: block;
+        .menu-group {
             background: #ffffff;
-            padding: 25px 20px;
-            min-height: 145px;
             border-radius: 12px;
-            text-decoration: none;
-            color: #263238;
-            border: 1px solid #e5eaf0;
-            transition: 0.2s ease;
+            padding: 22px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            border: 1px solid #e8edf3;
         }
 
-        .menu-card:hover {
-            transform: translateY(-4px);
-            border-color: #2563eb;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+        .group-title {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding-bottom: 16px;
+            margin-bottom: 17px;
+            border-bottom: 1px solid #e5e7eb;
         }
 
-        .menu-number {
-            display: block;
+        .group-icon {
+            width: 38px;
+            height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #eff6ff;
             color: #2563eb;
-            font-size: 13px;
-            font-weight: bold;
-            margin-bottom: 15px;
+            border-radius: 9px;
+            font-size: 19px;
         }
 
-        .menu-card h3 {
+        .group-title h2 {
             font-size: 17px;
-            margin-bottom: 8px;
+            color: #1e293b;
         }
 
-        .menu-card p {
-            font-size: 13px;
-            color: #718096;
-            line-height: 1.5;
+        .group-title p {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-top: 4px;
+        }
+
+        .menu-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 14px 15px;
+            background: #f8fafc;
+            border: 1px solid #edf0f4;
+            border-radius: 9px;
+            text-decoration: none;
+            color: #334155;
+            transition: all 0.2s ease;
+        }
+
+        .menu-item:hover {
+            background: #eff6ff;
+            border-color: #bfdbfe;
+            color: #2563eb;
+            transform: translateX(3px);
+        }
+
+        .menu-item-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .menu-item-icon {
+            width: 34px;
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .menu-item-text {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .menu-arrow {
+            color: #94a3b8;
+            font-size: 18px;
         }
 
         .footer {
-            margin-top: 40px;
             text-align: center;
-            color: #9aa5b1;
+            color: #94a3b8;
             font-size: 12px;
+            margin-top: 30px;
+            padding: 15px 0;
         }
 
-        /* Tablet */
-        @media (max-width: 900px) {
-            .menu-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-        }
-
-        /* Handphone */
-        @media (max-width: 500px) {
+        @media (max-width: 700px) {
             .container {
-                padding: 18px;
-            }
-
-            .header {
-                padding: 20px;
-            }
-
-            .header h1 {
-                font-size: 20px;
+                padding: 20px 15px;
             }
 
             .menu-grid {
                 grid-template-columns: 1fr;
+            }
+
+            .header {
+                padding: 22px;
+            }
+
+            .header h1 {
+                font-size: 21px;
             }
         }
     </style>
 </head>
 
 <body>
-
     <div class="container">
 
         <header class="header">
-            <div>
-                <h1>Toko Grosir Putu Mahmud</h1>
-                <p>Sistem Informasi Pengelolaan Toko</p>
-            </div>
+            <h1>Toko Grosir Putu Mahmud</h1>
+            <p>Sistem Informasi Pengelolaan Toko</p>
         </header>
 
-        <main>
-            <section class="welcome">
-                <h2>Dashboard</h2>
-                <p>Silakan pilih menu yang ingin dibuka.</p>
+        <main class="menu-grid">
+
+            <!-- MASTER -->
+            <section class="menu-group">
+                <div class="group-title">
+                    <div class="group-icon">▦</div>
+                    <div>
+                        <h2>Master</h2>
+                        <p>Pengelolaan data utama</p>
+                    </div>
+                </div>
+
+                <div class="menu-list">
+                    <a href="/master-barang" class="menu-item">
+                        <div class="menu-item-left">
+                            <div class="menu-item-icon">📦</div>
+                            <span class="menu-item-text">Master Barang</span>
+                        </div>
+                        <span class="menu-arrow">›</span>
+                    </a>
+
+                    <a href="/master-harga" class="menu-item">
+                        <div class="menu-item-left">
+                            <div class="menu-item-icon">💰</div>
+                            <span class="menu-item-text">Master Harga</span>
+                        </div>
+                        <span class="menu-arrow">›</span>
+                    </a>
+                </div>
             </section>
 
-            <section class="menu-grid">
+            <!-- TRANSAKSI -->
+            <section class="menu-group">
+                <div class="group-title">
+                    <div class="group-icon">⇄</div>
+                    <div>
+                        <h2>Transaksi</h2>
+                        <p>Pencatatan transaksi toko</p>
+                    </div>
+                </div>
 
-                <a href="/master-barang" class="menu-card">
-                    <span class="menu-number">01</span>
-                    <h3>Master Barang</h3>
-                    <p>Pengelolaan data barang</p>
-                </a>
+                <div class="menu-list">
+                    <a href="/transaksi-pembelian" class="menu-item">
+                        <div class="menu-item-left">
+                            <div class="menu-item-icon">🛒</div>
+                            <span class="menu-item-text">Pembelian</span>
+                        </div>
+                        <span class="menu-arrow">›</span>
+                    </a>
 
-                <a href="/transaksi-pembelian" class="menu-card">
-                    <span class="menu-number">02</span>
-                    <h3>Transaksi Pembelian</h3>
-                    <p>Pencatatan pembelian barang</p>
-                </a>
+                    <a href="/transaksi-penjualan" class="menu-item">
+                        <div class="menu-item-left">
+                            <div class="menu-item-icon">🧾</div>
+                            <span class="menu-item-text">Penjualan</span>
+                        </div>
+                        <span class="menu-arrow">›</span>
+                    </a>
 
-                <a href="/stock-wh" class="menu-card">
-                    <span class="menu-number">03</span>
-                    <h3>Stock Warehouse</h3>
-                    <p>Pengelolaan stok gudang</p>
-                </a>
-
-                <a href="/rekonsiliasi" class="menu-card">
-                    <span class="menu-number">04</span>
-                    <h3>Rekonsiliasi</h3>
-                    <p>Pemeriksaan dan pencocokan data</p>
-                </a>
-
-                <a href="/moving-average" class="menu-card">
-                    <span class="menu-number">05</span>
-                    <h3>Moving Average</h3>
-                    <p>Perhitungan Rata-rata Bergerak dan Analisis Harga</p>
-                </a>
-
-                <a href="/master-harga" class="menu-card">
-                    <span class="menu-number">06</span>
-                    <h3>Master Harga</h3>
-                    <p>Informasi Harga</p>
-                </a>
-
-                <a href="/transaksi-penjualan" class="menu-card">
-                    <span class="menu-number">07</span>
-                    <h3>Transaksi Penjualan</h3>
-                    <p>Pencatatan penjualan barang</p>
-                </a>
-
-                <a href="/input-penjualan" class="menu-card">
-                    <span class="menu-number">08</span>
-                    <h3>Input Penjualan</h3>
-                    <p>Penambahan data penjualan baru</p>
-                </a>
-
-                <a href="/Riwayat-aktivitas" class="menu-card">
-                    <span class="menu-number">09</span>
-                    <h3>Riwayat Aktivitas</h3>
-                    <p>Riwayat aktivitas pengguna</p>
-                </a>
-
+                    <a href="/input-penjualan" class="menu-item">
+                        <div class="menu-item-left">
+                            <div class="menu-item-icon">⌨️</div>
+                            <span class="menu-item-text">Input Penjualan</span>
+                        </div>
+                        <span class="menu-arrow">›</span>
+                    </a>
+                </div>
             </section>
+
+            <!-- REPORT -->
+            <section class="menu-group">
+                <div class="group-title">
+                    <div class="group-icon">▤</div>
+                    <div>
+                        <h2>Report</h2>
+                        <p>Informasi dan riwayat pengelolaan</p>
+                    </div>
+                </div>
+
+                <div class="menu-list">
+                    <a href="/stock-wh" class="menu-item">
+                        <div class="menu-item-left">
+                            <div class="menu-item-icon">🏬</div>
+                            <span class="menu-item-text">Stock Warehouse</span>
+                        </div>
+                        <span class="menu-arrow">›</span>
+                    </a>
+
+                    <a href="/Riwayat-aktivitas" class="menu-item">
+                        <div class="menu-item-left">
+                            <div class="menu-item-icon">📋</div>
+                            <span class="menu-item-text">Riwayat Aktivitas</span>
+                        </div>
+                        <span class="menu-arrow">›</span>
+                    </a>
+
+                    <a href="/moving-average" class="menu-item">
+                        <div class="menu-item-left">
+                            <div class="menu-item-icon">📊</div>
+                            <span class="menu-item-text">Moving Average</span>
+                        </div>
+                        <span class="menu-arrow">›</span>
+                    </a>
+                </div>
+            </section>
+
+            <!-- PROSES -->
+            <section class="menu-group">
+                <div class="group-title">
+                    <div class="group-icon">⚙</div>
+                    <div>
+                        <h2>Proses</h2>
+                        <p>Pengolahan dan pemrosesan data</p>
+                    </div>
+                </div>
+
+                <div class="menu-list">
+                    <a href="/rekonsiliasi" class="menu-item">
+                        <div class="menu-item-left">
+                            <div class="menu-item-icon">🔄</div>
+                            <span class="menu-item-text">Rekonsiliasi</span>
+                        </div>
+                        <span class="menu-arrow">›</span>
+                    </a>
+                </div>
+            </section>
+
         </main>
 
-        <footer class="footer"></footer>
+        <footer class="footer">
+            Toko Grosir Putu Mahmud
+        </footer>
 
     </div>
-
 </body>
 </html>

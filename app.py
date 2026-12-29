@@ -1,6 +1,7 @@
 from flask import Flask, render_template, request, redirect, url_for, flash, jsonify
 from datetime import datetime
 
+from stock_wh import stock_wh as sw
 from input_penjualan import input_penjualan as ip
 from transaksi_penjualan import transaksi_penjualan as tj
 from master_harga import master_harga as mh
@@ -335,114 +336,50 @@ def hapus_transaksi_pembelian(id_transaksi):
 def list_stock_wh():
     try:
         data = sw.ambil_stok_terkini()
+
         return render_template(
             "stock_wh/list.html",
             data=data
         )
+
     except Exception as e:
-        flash(f"Gagal mengambil data stok: {e}")
+        flash(f"Gagal mengambil data stok: {e}", "error")
+
         return render_template(
             "stock_wh/list.html",
             data=[]
         )
 
 
-@app.route("/stock-wh/tambah", methods=["GET", "POST"])
-def form_stock_wh():
-
+@app.route("/stock-wh/buka-dus/<kode_barang>", methods=["POST"])
+def buka_dus_stock_wh(kode_barang):
     try:
-        master = sw.ambil_master()
-    except Exception as e:
-        flash(f"Gagal mengambil Master Barang: {e}")
-        master = []
+        jumlah_dus = int(request.form.get("jumlah_dus", "0"))
 
-    if request.method == "POST":
-        kode = request.form.get("kodeBarang", "").strip()
-
-        barang = next(
-            (item for item in master if item["kodeBarang"] == kode),
-            None
+        hasil = sw.buka_dus(
+            kode_barang,
+            jumlah_dus
         )
 
-        if not barang:
-            flash("Kode barang tidak ditemukan di Master Barang.")
-            return redirect(url_for("form_stock_wh"))
-
-        kapasitas = barang["qtyPerBox"]
-
-        if kapasitas <= 0:
-            flash("Qty per dus barang ini belum diatur dengan benar.")
-            return redirect(url_for("form_stock_wh"))
-
-        try:
-            pembelian = sw.konversi_input(
-                request.form.get("stockPembelian", "0/0"),
-                kapasitas
-            )
-
-            penjualan = sw.konversi_input(
-                request.form.get("stockPenjualan", "0/0"),
-                kapasitas
-            )
-
-            sw.tambah({
-                "kodeBarang": kode,
-                "stockPembelian": pembelian,
-                "stockPenjualan": penjualan
-            })
-
-            flash("Stok berhasil disimpan.")
-            return redirect(url_for("list_stock_wh"))
-
-        except sw.StokTidakCukup as e:
-            flash(str(e))
-
-        except ValueError as e:
-            flash(str(e))
-
-        except sw.KodeBarangTidakAda:
-            flash("Kode barang tidak ditemukan.")
-
-        except Exception as e:
-            flash(f"Gagal menyimpan stok: {e}")
-
-        return redirect(url_for("form_stock_wh"))
-
-    return render_template(
-        "stock_wh/form.html",
-        master=master,
-        pilihan="",
-        stok_sebelum="0/0"
-    )
-
-
-@app.route("/stock-wh/stok-terakhir/<kode>")
-def api_stok_terakhir(kode):
-    try:
-        barang = next(
-            (
-                item for item in sw.ambil_master()
-                if item["kodeBarang"] == kode
-            ),
-            None
+        flash(
+            f"Dus berhasil dibuka. Stok sekarang: "
+            f"{hasil['pcs']} PCS / {hasil['dus']} dus.",
+            "success"
         )
 
-        if not barang:
-            return jsonify({"error": "Barang tidak ditemukan."}), 404
+    except sw.StokTidakCukup as e:
+        flash(str(e), "error")
 
-        kapasitas = barang["qtyPerBox"]
+    except sw.KodeBarangTidakAda:
+        flash("Kode barang tidak ditemukan di Master Barang.", "error")
 
-        if kapasitas <= 0:
-            return jsonify({"error": "Qty per dus tidak valid."}), 400
-
-        total_pcs = sw.stok_akhir_terakhir(kode)
-
-        return jsonify({
-            "stok": sw.format_stok(total_pcs, kapasitas)
-        })
+    except ValueError as e:
+        flash(str(e), "error")
 
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        flash(f"Gagal membuka dus: {e}", "error")
+
+    return redirect(url_for("list_stock_wh"))
 
 # rekonsiliasi
 @app.route("/rekonsiliasi")

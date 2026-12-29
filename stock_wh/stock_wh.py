@@ -1,14 +1,11 @@
-
 import os
 import sys
 from contextlib import closing
-from datetime import datetime
-
-from psycopg2 import errors
 
 
 def _daftarkan_folder_proyek():
     folder = os.path.dirname(os.path.abspath(__file__))
+
     while True:
         if os.path.isdir(os.path.join(folder, "config")):
             if folder not in sys.path:
@@ -18,6 +15,7 @@ def _daftarkan_folder_proyek():
         induk = os.path.dirname(folder)
         if induk == folder:
             return
+
         folder = induk
 
 
@@ -35,100 +33,13 @@ class StokTidakCukup(Exception):
     pass
 
 
-def konversi_input(teks, qty_per_box):
-    """
-    Format input: pcs/dus.
-    Contoh:
-        4/20 = 4 pcs + 20 dus
-        0/5  = 0 pcs + 5 dus
-        3/0  = 3 pcs + 0 dus
-
-    Hasil disimpan sebagai total pcs.
-    """
-    teks = str(teks).strip().replace(" ", "")
-
-    if not teks:
-        return 0
-
-    if qty_per_box is None or int(qty_per_box) <= 0:
-        raise ValueError("Qty per dus pada Master Barang harus lebih dari 0.")
-
-    try:
-        if "/" in teks:
-            bagian = teks.split("/")
-
-            if len(bagian) != 2:
-                raise ValueError
-
-            pcs = int(bagian[0])
-            dus = int(bagian[1])
-        else:
-            # Jika hanya angka, dianggap pcs.
-            pcs = int(teks)
-            dus = 0
-
-        if pcs < 0 or dus < 0:
-            raise ValueError
-
-        # Normalisasi: pcs tidak boleh melebihi kapasitas satu dus.
-        total_pcs = (dus * int(qty_per_box)) + pcs
-
-        return total_pcs
-
-    except ValueError:
-        raise ValueError(
-            "Format stok harus berupa angka pcs/dus. Contoh: 4/20."
-        )
-
-
-def format_stok(total_pcs, qty_per_box):
-    """Ubah total pcs menjadi tampilan sisa pcs/jumlah dus."""
-    total_pcs = int(total_pcs or 0)
-    qty_per_box = int(qty_per_box or 0)
-
-    if qty_per_box <= 0:
-        return "0/0"
-
-    dus = total_pcs // qty_per_box
-    pcs = total_pcs % qty_per_box
-
-    return f"{pcs}/{dus}"
-
-
-def ambil_master():
-    """Mengambil barang dan kapasitas pcs per dus dari Master Barang."""
-    with closing(get_connection()) as conn:
-        with conn.cursor() as cur:
-            cur.execute("""
-                SELECT
-                    "kodeBarang",
-                    "merekBarang",
-                    "pembuat",
-                    "ukuran",
-                    "qtyPerBox"
-                FROM master_barang
-                ORDER BY "merekBarang"
-            """)
-
-            rows = cur.fetchall()
-
-    return [
-        {
-            "kodeBarang": r[0],
-            "merekBarang": r[1],
-            "pembuat": r[2],
-            "ukuran": r[3],
-            "qtyPerBox": int(r[4] or 0),
-        }
-        for r in rows
-    ]
+def format_stok(pcs, dus):
+    return f"{int(pcs or 0)}/{int(dus or 0)}"
 
 
 def ambil_stok_terkini():
-    """
-    Mengambil catatan stok terbaru untuk setiap kode barang.
-    Nilai stok di database adalah total pcs.
-    """
+    """Menampilkan catatan stok terbaru setiap barang."""
+
     with closing(get_connection()) as conn:
         with conn.cursor() as cur:
             cur.execute("""
@@ -139,10 +50,14 @@ def ambil_stok_terkini():
                     m."ukuran",
                     m."qtyPerBox",
                     s."Tanggal",
-                    s."stockSebelum",
-                    s."stockPembelian",
-                    s."stockPenjualan",
-                    s."stockAkhir"
+                    s."stockSebelumPCS",
+                    s."stockSebelumDus",
+                    s."stockPembelianPCS",
+                    s."stockPembelianDus",
+                    s."stockPenjualanPCS",
+                    s."stockPenjualanDus",
+                    s."stockAkhirPCS",
+                    s."stockAkhirDus"
                 FROM stock_wh s
                 JOIN master_barang m
                     ON m."kodeBarang" = s."kodeBarang"
@@ -156,30 +71,34 @@ def ambil_stok_terkini():
     hasil = []
 
     for r in rows:
-        qty_per_box = int(r[4] or 0)
-
         hasil.append({
             "kodeBarang": r[0],
             "merekBarang": r[1],
             "pembuat": r[2],
             "ukuran": r[3],
-            "qtyPerBox": qty_per_box,
+            "qtyPerBox": int(r[4] or 0),
             "Tanggal": r[5],
-            "stockSebelum": format_stok(r[6], qty_per_box),
-            "stockPembelian": format_stok(r[7], qty_per_box),
-            "stockPenjualan": format_stok(r[8], qty_per_box),
-            "stockAkhir": format_stok(r[9], qty_per_box),
+            "stockSebelum": format_stok(r[6], r[7]),
+            "stockPembelian": format_stok(r[8], r[9]),
+            "stockPenjualan": format_stok(r[10], r[11]),
+            "stockAkhir": format_stok(r[12], r[13]),
+
+            # Jumlah dus tersedia untuk batas input Buka Dus di HTML
+            "stockDus": int(r[13] or 0)
         })
 
     return hasil
 
 
 def stok_akhir_terakhir(kode_barang):
-    """Mengambil total pcs stok terakhir suatu barang."""
+    """Mengambil posisi stok PCS dan dus terakhir."""
+
     with closing(get_connection()) as conn:
         with conn.cursor() as cur:
             cur.execute("""
-                SELECT "stockAkhir"
+                SELECT
+                    "stockAkhirPCS",
+                    "stockAkhirDus"
                 FROM stock_wh
                 WHERE "kodeBarang" = %s
                 ORDER BY "Tanggal" DESC
@@ -188,84 +107,125 @@ def stok_akhir_terakhir(kode_barang):
 
             row = cur.fetchone()
 
-    return int(row[0]) if row else 0
+    if not row:
+        return {"pcs": 0, "dus": 0}
+
+    return {
+        "pcs": int(row[0] or 0),
+        "dus": int(row[1] or 0)
+    }
 
 
-def tambah(data):
+def buka_dus(kode_barang, jumlah_dus=1):
     """
-    Menambahkan catatan stok baru.
-
-    Semua nilai stockSebelum, stockPembelian,
-    stockPenjualan, dan stockAkhir disimpan dalam total pcs.
+    Membuka dus menjadi PCS.
+    Tidak menambah atau mengurangi total persediaan.
     """
-    kode = data["kodeBarang"]
 
-    try:
-        with closing(get_connection()) as conn:
-            with conn:
-                with conn.cursor() as cur:
+    kode_barang = str(kode_barang).strip()
+    jumlah_dus = int(jumlah_dus)
 
-                    # Ambil stok terakhir dan kunci data barang
-                    cur.execute("""
-                        SELECT "stockAkhir"
-                        FROM stock_wh
-                        WHERE "kodeBarang" = %s
-                        ORDER BY "Tanggal" DESC
-                        LIMIT 1
-                        FOR UPDATE
-                    """, (kode,))
+    if jumlah_dus <= 0:
+        raise ValueError("Jumlah dus harus lebih dari 0.")
 
-                    row = cur.fetchone()
-                    sebelum = int(row[0]) if row else 0
+    with closing(get_connection()) as conn:
+        with conn:
+            with conn.cursor() as cur:
 
-                    pembelian = int(data["stockPembelian"])
-                    penjualan = int(data["stockPenjualan"])
+                # Mengunci proses untuk barang yang sedang diproses
+                cur.execute("""
+                    SELECT pg_advisory_xact_lock(hashtext(%s))
+                """, (kode_barang,))
 
-                    akhir = sebelum + pembelian - penjualan
+                # Mengambil kapasitas isi setiap dus dari Master Barang
+                cur.execute("""
+                    SELECT "qtyPerBox"
+                    FROM master_barang
+                    WHERE "kodeBarang" = %s
+                """, (kode_barang,))
 
-                    if akhir < 0:
-                        raise StokTidakCukup(
-                            "Stok tidak mencukupi untuk jumlah penjualan tersebut."
-                        )
+                master = cur.fetchone()
 
-                    sekarang = datetime.now()
+                if not master:
+                    raise KodeBarangTidakAda(kode_barang)
 
-                    cur.execute("""
-                        INSERT INTO stock_wh (
-                            "kodeBarang",
-                            "Tanggal",
-                            "stockSebelum",
-                            "stockPembelian",
-                            "stockPenjualan",
-                            "stockAkhir"
-                        )
-                        VALUES (%s, %s, %s, %s, %s, %s)
-                    """, (
-                        kode,
-                        sekarang,
-                        sebelum,
-                        pembelian,
-                        penjualan,
-                        akhir
-                    ))
+                qty_per_box = int(master[0] or 0)
 
-                    catat(
-                        cur,
-                        "stock_wh",
-                        "tambah",
-                        kode,
-                        "valid",
-                        f"Perubahan stok barang {kode}",
-                        sesudah={
-                            "kodeBarang": kode,
-                            "stockSebelum": sebelum,
-                            "stockPembelian": pembelian,
-                            "stockPenjualan": penjualan,
-                            "stockAkhir": akhir,
-                        },
+                if qty_per_box <= 0:
+                    raise ValueError(
+                        "Kapasitas dus pada Master Barang tidak valid."
                     )
 
-    except errors.ForeignKeyViolation:
-        raise KodeBarangTidakAda(kode)
+                # Mengambil stok terakhir
+                cur.execute("""
+                    SELECT
+                        "stockAkhirPCS",
+                        "stockAkhirDus"
+                    FROM stock_wh
+                    WHERE "kodeBarang" = %s
+                    ORDER BY "Tanggal" DESC
+                    LIMIT 1
+                """, (kode_barang,))
 
-    return True
+                row = cur.fetchone()
+
+                sebelum_pcs = int(row[0] or 0) if row else 0
+                sebelum_dus = int(row[1] or 0) if row else 0
+
+                # Memastikan jumlah dus yang dibuka tersedia
+                if jumlah_dus > sebelum_dus:
+                    raise StokTidakCukup(
+                        "Jumlah dus yang ingin dibuka melebihi stok dus."
+                    )
+
+                # Mengonversi dus menjadi PCS
+                akhir_pcs = sebelum_pcs + (jumlah_dus * qty_per_box)
+                akhir_dus = sebelum_dus - jumlah_dus
+
+                # Menyimpan perubahan stok sebagai catatan baru
+                cur.execute("""
+                    INSERT INTO stock_wh (
+                        "kodeBarang",
+                        "Tanggal",
+                        "stockSebelumPCS",
+                        "stockSebelumDus",
+                        "stockPembelianPCS",
+                        "stockPembelianDus",
+                        "stockPenjualanPCS",
+                        "stockPenjualanDus",
+                        "stockBukaDus",
+                        "stockAkhirPCS",
+                        "stockAkhirDus"
+                    )
+                    VALUES (
+                        %s, NOW(), %s, %s,
+                        0, 0, 0, 0, %s, %s, %s
+                    )
+                """, (
+                    kode_barang,
+                    sebelum_pcs,
+                    sebelum_dus,
+                    jumlah_dus,
+                    akhir_pcs,
+                    akhir_dus
+                ))
+
+                # Mencatat aktivitas pembukaan dus
+                catat(
+                    cur,
+                    "stock_wh",
+                    "buka_dus",
+                    kode_barang,
+                    "valid",
+                    f"Membuka {jumlah_dus} dus menjadi "
+                    f"{jumlah_dus * qty_per_box} PCS.",
+                    sesudah={
+                        "stockAkhirPCS": akhir_pcs,
+                        "stockAkhirDus": akhir_dus
+                    }
+                )
+
+    return {
+        "pcs": akhir_pcs,
+        "dus": akhir_dus
+    }

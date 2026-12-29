@@ -7,6 +7,8 @@
 
     <style>
         * {
+            margin: 0;
+            padding: 0;
             box-sizing: border-box;
         }
 
@@ -14,7 +16,6 @@
             font-family: Arial, "Segoe UI", sans-serif;
             background: #f4f6f9;
             color: #263238;
-            margin: 0;
             padding: 30px;
         }
 
@@ -23,6 +24,7 @@
             margin: auto;
         }
 
+        /* HEADER */
         .header {
             background: white;
             padding: 25px 30px;
@@ -65,6 +67,7 @@
             background: #dce3eb;
         }
 
+        /* TANGGAL */
         .tanggal-panel {
             background: white;
             border: 1px solid #e5eaf0;
@@ -88,6 +91,7 @@
             color: #1e293b;
         }
 
+        /* RINGKASAN */
         .ringkasan {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -135,6 +139,7 @@
             cursor: not-allowed;
         }
 
+        /* TABEL */
         .tabel-card {
             background: white;
             border: 1px solid #e5eaf0;
@@ -174,6 +179,7 @@
 
         td {
             background: white;
+            font-size: 13px;
         }
 
         td input {
@@ -186,6 +192,44 @@
             color: #1e293b;
         }
 
+        .baris-input {
+            background: #eff6ff;
+        }
+
+        .baris-input td {
+            background: #eff6ff;
+        }
+
+        .baris-input input {
+            border-color: #bfdbfe;
+        }
+
+        .total-preview {
+            font-weight: bold;
+            color: #2563eb;
+        }
+
+        .barang-masuk td {
+            background: white;
+        }
+
+        .kosong {
+            padding: 25px;
+            color: #718096;
+            text-align: center;
+        }
+
+        .petunjuk {
+            margin-top: 15px;
+            padding: 12px 15px;
+            background: #f8fafc;
+            border-radius: 7px;
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        /* TOMBOL */
         .aksi {
             display: flex;
             justify-content: flex-end;
@@ -330,63 +374,85 @@
                     </tr>
                 </thead>
 
-                <tbody>
-                    {% for i in range(10) %}
-                    <tr class="baris">
+                <tbody id="daftarBarang">
+
+                    <!-- BARIS INPUT BARANG -->
+                    <tr class="baris-input">
                         <td>
                             <input
                                 type="text"
-                                class="kode"
+                                id="kodeBarcode"
                                 autocomplete="off"
                                 placeholder="Scan barcode"
                             >
                         </td>
 
                         <td>
-                            <input type="text" class="merek" readonly>
+                            <input type="text" id="merek" readonly>
                         </td>
 
                         <td>
-                            <input type="text" class="pembuat" readonly>
+                            <input type="text" id="pembuat" readonly>
                         </td>
 
                         <td>
-                            <input type="text" class="ukuran" readonly>
+                            <input type="text" id="ukuran" readonly>
                         </td>
 
                         <td>
-                            <input type="text" class="satuan" readonly>
+                            <input type="text" id="satuan" readonly>
                         </td>
 
                         <td>
                             <input
                                 type="number"
-                                class="jumlah"
+                                id="jumlah"
                                 min="1"
                                 step="1"
+                                placeholder="QTY"
                                 disabled
                             >
                         </td>
 
                         <td>
-                            <input type="number" class="harga" readonly>
+                            <input type="number" id="harga" readonly>
                         </td>
 
                         <td class="total-baris">
-                            <span class="total">0</span>
+                            <span id="totalPreview" class="total-preview">0</span>
                         </td>
                     </tr>
-                    {% endfor %}
+
+                    <tr id="pesanKosong">
+                        <td colspan="8" class="kosong">
+                            Belum ada barang yang dimasukkan.
+                        </td>
+                    </tr>
+
                 </tbody>
             </table>
         </div>
 
+        <div class="petunjuk">
+            Scan barcode kemudian tekan Enter. Masukkan QTY dan tekan Enter
+            untuk memasukkan barang ke tabel. Kursor akan kembali ke Barcode
+            untuk barang berikutnya.
+        </div>
+
         <div class="aksi">
-            <button type="button" class="btn-bersihkan" onclick="bersihkanLayar()">
+            <button
+                type="button"
+                class="btn-bersihkan"
+                onclick="bersihkanLayar()"
+            >
                 Bersihkan Layar
             </button>
 
-            <button type="button" class="btn-simpan" onclick="simpanTransaksi()">
+            <button
+                type="button"
+                class="btn-simpan"
+                onclick="simpanTransaksi()"
+            >
                 Simpan Transaksi
             </button>
         </div>
@@ -403,7 +469,17 @@
 </div>
 
 <script>
-    const barisSemua = document.querySelectorAll(".baris");
+    const barcode = document.getElementById("kodeBarcode");
+    const inputJumlah = document.getElementById("jumlah");
+    const inputHarga = document.getElementById("harga");
+    const totalPreview = document.getElementById("totalPreview");
+    const daftarBarang = document.getElementById("daftarBarang");
+    const pesanKosong = document.getElementById("pesanKosong");
+
+    // Menyimpan barang sementara sebelum transaksi disimpan.
+    let items = [];
+    let barangAktif = null;
+    let sedangMencari = false;
 
     function angka(nilai) {
         return Number(nilai || 0);
@@ -416,28 +492,34 @@
     function pesan(teks, error = false) {
         const el = document.getElementById("pesan");
         el.textContent = teks;
-        el.style.color = error ? "red" : "green";
+        el.style.color = error ? "#dc2626" : "#15803d";
     }
 
-    function kosongkanDataBarang(row) {
-        row.querySelector(".merek").value = "";
-        row.querySelector(".pembuat").value = "";
-        row.querySelector(".ukuran").value = "";
-        row.querySelector(".satuan").value = "";
-        row.querySelector(".harga").value = "";
-        row.querySelector(".jumlah").value = "";
-        row.querySelector(".jumlah").disabled = true;
-        row.querySelector(".total").textContent = "0";
+    function kosongkanDataBarang() {
+        barangAktif = null;
+
+        document.getElementById("merek").value = "";
+        document.getElementById("pembuat").value = "";
+        document.getElementById("ukuran").value = "";
+        document.getElementById("satuan").value = "";
+
+        inputHarga.value = "";
+        inputJumlah.value = "";
+        inputJumlah.disabled = true;
+
+        totalPreview.textContent = "0";
     }
 
-    async function cariBarang(row) {
-        const kode = row.querySelector(".kode").value.trim();
+    // Mencari barang berdasarkan barcode.
+    async function cariBarang() {
+        const kode = barcode.value.trim();
 
-        if (!kode) {
-            kosongkanDataBarang(row);
-            hitungTotal();
+        if (!kode || sedangMencari) {
             return;
         }
+
+        sedangMencari = true;
+        kosongkanDataBarang();
 
         try {
             const response = await fetch(
@@ -447,73 +529,149 @@
             const hasil = await response.json();
 
             if (!response.ok) {
-                kosongkanDataBarang(row);
                 pesan(hasil.error || "Barang tidak ditemukan.", true);
-                hitungTotal();
+                barcode.focus();
+                barcode.select();
                 return;
             }
 
-            row.querySelector(".merek").value = hasil.merekBarang;
-            row.querySelector(".pembuat").value = hasil.pembuat;
-            row.querySelector(".ukuran").value = hasil.ukuran;
-            row.querySelector(".satuan").value = hasil.satuan;
-            row.querySelector(".harga").value = hasil.HargaSatuan;
-            row.querySelector(".jumlah").disabled = false;
-            row.querySelector(".jumlah").focus();
+            barangAktif = {
+                kodeBarang: kode,
+                merekBarang: hasil.merekBarang,
+                pembuat: hasil.pembuat,
+                ukuran: hasil.ukuran,
+                satuan: hasil.satuan,
+                harga: angka(hasil.HargaSatuan)
+            };
 
-            pesan("");
-            hitungTotal();
+            document.getElementById("merek").value = hasil.merekBarang;
+            document.getElementById("pembuat").value = hasil.pembuat;
+            document.getElementById("ukuran").value = hasil.ukuran;
+            document.getElementById("satuan").value = hasil.satuan;
+
+            inputHarga.value = hasil.HargaSatuan;
+            inputJumlah.disabled = false;
+
+            pesan("Barang ditemukan. Silakan masukkan QTY.");
+
+            inputJumlah.focus();
 
         } catch (error) {
             pesan("Gagal mengambil data barang.", true);
+            barcode.focus();
+
+        } finally {
+            sedangMencari = false;
         }
     }
 
-    barisSemua.forEach(row => {
-        const kode = row.querySelector(".kode");
-        const jumlah = row.querySelector(".jumlah");
-
-        let timer;
-
-        kode.addEventListener("input", () => {
-            clearTimeout(timer);
-            kosongkanDataBarang(row);
-
-            if (kode.value.trim().length >= 6) {
-                timer = setTimeout(() => cariBarang(row), 350);
-            }
-
-            hitungTotal();
-        });
-
-        kode.addEventListener("keydown", event => {
-            if (event.key === "Enter") {
-                event.preventDefault();
-                clearTimeout(timer);
-                cariBarang(row);
-            }
-        });
-
-        jumlah.addEventListener("input", hitungTotal);
+    // Enter pada barcode akan mencari barang.
+    barcode.addEventListener("keydown", function(event) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            cariBarang();
+        }
     });
 
-    document.getElementById("uangCash")
-        .addEventListener("input", hitungTotal);
+    // Menghitung total sementara ketika QTY diketik.
+    inputJumlah.addEventListener("input", function() {
+        const jumlah = angka(inputJumlah.value);
+        const harga = barangAktif ? barangAktif.harga : 0;
 
-    function hitungTotal() {
-        let totalBelanja = 0;
+        totalPreview.textContent = formatRupiah(jumlah * harga);
+    });
 
-        barisSemua.forEach(row => {
-            const jumlah = angka(row.querySelector(".jumlah").value);
-            const harga = angka(row.querySelector(".harga").value);
+    // Enter pada QTY memasukkan barang ke tabel.
+    inputJumlah.addEventListener("keydown", function(event) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            masukkanBarang();
+        }
+    });
 
-            const total = jumlah * harga;
+    function masukkanBarang() {
+        if (!barangAktif) {
+            pesan("Silakan scan barcode terlebih dahulu.", true);
+            barcode.focus();
+            return;
+        }
 
-            row.querySelector(".total").textContent =
-                formatRupiah(total);
+        const jumlah = angka(inputJumlah.value);
 
-            totalBelanja += total;
+        if (!Number.isInteger(jumlah) || jumlah <= 0) {
+            pesan("QTY harus berupa bilangan bulat positif.", true);
+            inputJumlah.focus();
+            return;
+        }
+
+        const barang = {
+            kodeBarang: barangAktif.kodeBarang,
+            merekBarang: barangAktif.merekBarang,
+            pembuat: barangAktif.pembuat,
+            ukuran: barangAktif.ukuran,
+            satuan: barangAktif.satuan,
+            jumlah: jumlah,
+            harga: barangAktif.harga,
+            total: jumlah * barangAktif.harga
+        };
+
+        items.push(barang);
+
+        tampilkanBarang();
+        hitungTotal();
+
+        pesan("Barang berhasil dimasukkan ke daftar.");
+
+        barcode.value = "";
+        kosongkanDataBarang();
+
+        barcode.focus();
+    }
+
+    // Menampilkan seluruh barang yang sudah dimasukkan.
+    function tampilkanBarang() {
+        document.querySelectorAll(".barang-masuk").forEach(row => {
+            row.remove();
         });
+
+        pesanKosong.style.display = items.length === 0 ? "" : "none";
+
+        items.forEach(item => {
+            const row = document.createElement("tr");
+            row.className = "barang-masuk";
+
+            const data = [
+                item.kodeBarang,
+                item.merekBarang,
+                item.pembuat,
+                item.ukuran,
+                item.satuan,
+                item.jumlah,
+                formatRupiah(item.harga),
+                formatRupiah(item.total)
+            ];
+
+            data.forEach((nilai, index) => {
+                const td = document.createElement("td");
+                td.textContent = nilai;
+
+                if (index === 7) {
+                    td.className = "total-baris";
+                }
+
+                row.appendChild(td);
+            });
+
+            daftarBarang.appendChild(row);
+        });
+    }
+
+    // Menghitung total belanja dan kembalian.
+    function hitungTotal() {
+        const totalBelanja = items.reduce(
+            (sum, item) => sum + item.total,
+            0
+        );
 
         const cash = angka(
             document.getElementById("uangCash").value
@@ -526,61 +684,60 @@
             formatRupiah(Math.max(0, cash - totalBelanja));
     }
 
-    function bersihkanLayar() {
-        if (!confirm("Bersihkan semua input penjualan?")) return;
+    document.getElementById("uangCash")
+        .addEventListener("input", hitungTotal);
 
-        barisSemua.forEach(row => {
-            row.querySelector(".kode").value = "";
-            kosongkanDataBarang(row);
-        });
+    // Membersihkan seluruh input.
+    function bersihkanLayar() {
+        if (!confirm("Bersihkan semua input penjualan?")) {
+            return;
+        }
+
+        items = [];
+        barcode.value = "";
+
+        kosongkanDataBarang();
 
         document.getElementById("uangCash").value = "";
         document.getElementById("pesan").textContent = "";
 
+        tampilkanBarang();
         hitungTotal();
-        barisSemua[0].querySelector(".kode").focus();
+
+        barcode.focus();
     }
 
+    // Menyimpan seluruh barang sekaligus.
     async function simpanTransaksi() {
-        const items = [];
-
-        barisSemua.forEach(row => {
-            const kode = row.querySelector(".kode").value.trim();
-            const jumlah = angka(row.querySelector(".jumlah").value);
-
-            if (kode && jumlah > 0) {
-                items.push({
-                    kodeBarang: kode,
-                    jumlah: jumlah
-                });
-            }
-        });
+        if (items.length === 0) {
+            pesan("Masukkan minimal satu barang.", true);
+            barcode.focus();
+            return;
+        }
 
         const uangCash = angka(
             document.getElementById("uangCash").value
         );
 
-        if (items.length === 0) {
-            pesan("Masukkan minimal satu barang.", true);
-            return;
-        }
-
-        const total = items.reduce((sum, item) => {
-            const row = [...barisSemua].find(r =>
-                r.querySelector(".kode").value.trim() === item.kodeBarang
-            );
-
-            return sum + (
-                item.jumlah * angka(row.querySelector(".harga").value)
-            );
-        }, 0);
+        const total = items.reduce(
+            (sum, item) => sum + item.total,
+            0
+        );
 
         if (uangCash < total) {
             pesan("Uang cash belum mencukupi.", true);
+            document.getElementById("uangCash").focus();
             return;
         }
 
-        if (!confirm("Selesaikan dan simpan transaksi ini?")) return;
+        if (!confirm("Selesaikan dan simpan transaksi ini?")) {
+            return;
+        }
+
+        const daftarUntukDisimpan = items.map(item => ({
+            kodeBarang: item.kodeBarang,
+            jumlah: item.jumlah
+        }));
 
         try {
             const response = await fetch(
@@ -591,7 +748,7 @@
                         "Content-Type": "application/json"
                     },
                     body: JSON.stringify({
-                        items: items,
+                        items: daftarUntukDisimpan,
                         uangCash: uangCash
                     })
                 }
@@ -600,7 +757,10 @@
             const hasil = await response.json();
 
             if (!response.ok) {
-                pesan(hasil.error || "Transaksi gagal disimpan.", true);
+                pesan(
+                    hasil.error || "Transaksi gagal disimpan.",
+                    true
+                );
                 return;
             }
 
@@ -618,20 +778,26 @@
         }
     }
 
+    // Membersihkan halaman setelah penyimpanan berhasil.
     function bersihkanSetelahSimpan() {
-        barisSemua.forEach(row => {
-            row.querySelector(".kode").value = "";
-            kosongkanDataBarang(row);
-        });
+        items = [];
+        barcode.value = "";
+
+        kosongkanDataBarang();
 
         document.getElementById("uangCash").value = "";
         document.getElementById("pesan").textContent = "";
 
+        tampilkanBarang();
         hitungTotal();
-        barisSemua[0].querySelector(".kode").focus();
+
+        barcode.focus();
     }
 
+    // Fokus awal halaman langsung ke barcode.
+    tampilkanBarang();
     hitungTotal();
+    barcode.focus();
 </script>
 
 </body>

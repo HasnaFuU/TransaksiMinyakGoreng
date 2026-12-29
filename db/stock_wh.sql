@@ -1,15 +1,25 @@
-CREATE TABLE IF NOT EXISTS stock_wh (
-    "kodeBarang" VARCHAR(20) NOT NULL,
-    "Tanggal" TIMESTAMP NOT NULL DEFAULT NOW(),
-    "stockSebelum" INT NOT NULL DEFAULT 0,
-    "stockPembelian" INT NOT NULL DEFAULT 0,
-    "stockPenjualan" INT NOT NULL DEFAULT 0,
-    "stockAkhir" INT NOT NULL DEFAULT 0,
+ALTER TABLE stock_wh
+    ADD COLUMN IF NOT EXISTS "stockSebelumPCS" INT NOT NULL DEFAULT 0,
+    ADD COLUMN IF NOT EXISTS "stockSebelumDus" INT NOT NULL DEFAULT 0,
+    ADD COLUMN IF NOT EXISTS "stockPembelianDus" INT NOT NULL DEFAULT 0,
+    ADD COLUMN IF NOT EXISTS "stockPenjualanPCS" INT NOT NULL DEFAULT 0,
+    ADD COLUMN IF NOT EXISTS "stockPenjualanDus" INT NOT NULL DEFAULT 0,
+    ADD COLUMN IF NOT EXISTS "stockBukaDus" INT NOT NULL DEFAULT 0,
+    ADD COLUMN IF NOT EXISTS "stockAkhirPCS" INT NOT NULL DEFAULT 0,
+    ADD COLUMN IF NOT EXISTS "stockAkhirDus" INT NOT NULL DEFAULT 0;
 
-    CONSTRAINT pk_stock_wh
-        PRIMARY KEY ("kodeBarang", "Tanggal"),
+-- Pindahkan data stok lama ke struktur PCS dan dus.
+UPDATE stock_wh s
+SET
+    "stockSebelumPCS" = MOD(s."stockSebelum", GREATEST(m."qtyPerBox", 1)),
+    "stockSebelumDus" = s."stockSebelum" / GREATEST(m."qtyPerBox", 1),
 
-    CONSTRAINT fk_stock_wh_kode_barang
-        FOREIGN KEY ("kodeBarang")
-        REFERENCES master_barang ("kodeBarang")
-);
+    "stockPembelianDus" = s."stockPembelian" / GREATEST(m."qtyPerBox", 1),
+
+    "stockPenjualanPCS" = MOD(s."stockPenjualan", GREATEST(m."qtyPerBox", 1)),
+    "stockPenjualanDus" = s."stockPenjualan" / GREATEST(m."qtyPerBox", 1),
+
+    "stockAkhirPCS" = MOD(s."stockAkhir", GREATEST(m."qtyPerBox", 1)),
+    "stockAkhirDus" = s."stockAkhir" / GREATEST(m."qtyPerBox", 1)
+FROM master_barang m
+WHERE s."kodeBarang" = m."kodeBarang";
